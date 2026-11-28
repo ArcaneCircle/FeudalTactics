@@ -1,3 +1,4 @@
+import type { SendingStatusUpdate } from "@webxdc/types";
 import { I18N, t } from "./i18n";
 import {
   HexMapHelper,
@@ -97,7 +98,7 @@ interface ChatChallenge {
   daily?: boolean;
 }
 
-type ChatPayload = {
+export type ChatPayload = {
   t?: "challenge" | "result" | "mp" | "daily";
   addr?: string;
   name?: string;
@@ -552,33 +553,20 @@ const Daily = {
 };
 
 const Chat = {
-  available: false,
   challenges: new Map<string, ChatChallenge>(),
   selfAddr: "local",
   selfName: null as string | null,
 
   init(): void {
-    try {
-      if (typeof window !== "undefined" && window.webxdc) {
-        Chat.available = true;
-        Chat.selfAddr = window.webxdc.selfAddr || "local";
-        Chat.selfName = window.webxdc.selfName || t("ui.you");
-        if (typeof window.webxdc.setUpdateListener === "function") {
-          window.webxdc.setUpdateListener(
-            (update) => Chat.handleUpdate(update),
-            0,
-          );
-        }
-      }
-    } catch (e) {
-      Chat.available = false;
-    }
+    Chat.selfAddr = window.webxdc.selfAddr || "local";
+    Chat.selfName = window.webxdc.selfName || t("ui.you");
+    window.webxdc.setUpdateListener((update) => Chat.handleUpdate(update), 0);
   },
 
-  handleUpdate(update: WebxdcUpdate): void {
-    const raw = update && update.payload;
-    if (!raw || typeof raw !== "object") return;
-    const p = raw as ChatPayload;
+  handleUpdate(raw: { payload?: unknown }): void {
+    const payload = raw && raw.payload;
+    if (!payload || typeof payload !== "object") return;
+    const p = payload as ChatPayload;
     const id = Chat.idFor(p);
     if (id == null) return;
     if (p.t === "challenge") {
@@ -641,10 +629,6 @@ const Chat = {
   },
 
   send(payload: ChatPayload, info: string, applyLocally?: boolean): boolean {
-    if (!Chat.available) {
-      toast(t("toast.chatUnavailable"));
-      return false;
-    }
     // `href` makes the update's info message in the chat tappable: the
     // messenger then starts this app at <root>/<href> and DeepLink takes over.
     const href = DeepLink.forPayload(payload);
@@ -655,9 +639,9 @@ const Chat = {
       // Only `payload` and `info` are set (plus `href` where it applies).
       // `summary` would repeat the same text beside the app icon, and `notify`
       // would push a ping for every challenge and result - neither is wanted.
-      const update: WebxdcUpdate = { payload, info };
+      const update: SendingStatusUpdate<ChatPayload> = { payload, info };
       if (href) update.href = href;
-      (window.webxdc as WebxdcApi).sendUpdate(update, "");
+      window.webxdc.sendUpdate(update, "");
     } catch (e) {
       toast(t("toast.sendFailed"));
       return false;
@@ -2075,7 +2059,7 @@ const UI = {
     if (items.length === 0) {
       const p = document.createElement("p");
       p.className = "small";
-      p.textContent = Chat.available ? t("list.empty") : t("list.unavailable");
+      p.textContent = t("list.empty");
       list.appendChild(p);
       return;
     }

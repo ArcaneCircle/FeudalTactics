@@ -96,8 +96,6 @@ const en = {
   "chat.resultGaveUpDaily":
     "{name} gave up the challenge of the day ({date}) {modeSuffix}",
 
-  "toast.chatUnavailable":
-    "Chat integration is only available inside a webxdc messenger.",
   "toast.sendFailed": "Could not send update.",
   "toast.colorNotOccupied":
     "Your color must be one of the occupied starting positions.",
@@ -137,8 +135,6 @@ const en = {
     "Maps shared in this chat. Play the exact same island and settings. Your best result is sent back to the chat.",
   "list.empty":
     "No challenges yet. Start a game and use the menu button during the game to share it to the chat!",
-  "list.unavailable":
-    "Chat integration is not available here. Challenges appear when this app is used in Delta Chat or another webxdc messenger.",
   "list.yourBestWin": "Your best: victory in round {round}",
   "list.yourBestLoss": "Your best: defeat in round {round}",
   "list.youGaveUp": "You gave up",
@@ -287,8 +283,6 @@ export const I18N = (() => {
       "chat.resultGaveUpDaily":
         "{name} hat die Herausforderung des Tages ({date}) {modeSuffix} aufgegeben",
 
-      "toast.chatUnavailable":
-        "Die Chat-Anbindung gibt es nur in einem webxdc-Messenger.",
       "toast.sendFailed": "Die Nachricht konnte nicht gesendet werden.",
       "toast.colorNotOccupied":
         "Deine Farbe muss eine der besetzten Startpositionen sein.",
@@ -329,8 +323,6 @@ export const I18N = (() => {
         "In diesem Chat geteilte Karten. Spiele dieselbe Insel mit denselben Einstellungen. Dein bestes Ergebnis geht zurück in den Chat.",
       "list.empty":
         "Noch keine Herausforderungen. Starte ein Spiel und teile es über den Menü-Button während des Spiels in den Chat!",
-      "list.unavailable":
-        "Die Chat-Anbindung ist hier nicht verfügbar. Herausforderungen erscheinen, wenn diese App in Delta Chat oder einem anderen webxdc-Messenger läuft.",
       "list.yourBestWin": "Dein Bestes: Sieg in Runde {round}",
       "list.yourBestLoss": "Dein Bestes: Niederlage in Runde {round}",
       "list.youGaveUp": "Du hast aufgegeben",
@@ -466,8 +458,6 @@ export const I18N = (() => {
       "chat.resultGaveUpDaily":
         "{name} a abandonné le défi du jour ({date}) {modeSuffix}",
 
-      "toast.chatUnavailable":
-        "L'intégration à la discussion n'est disponible que dans une messagerie webxdc.",
       "toast.sendFailed": "Impossible d'envoyer la mise à jour.",
       "toast.colorNotOccupied":
         "Ta couleur doit être l'une des positions de départ occupées.",
@@ -508,8 +498,6 @@ export const I18N = (() => {
         "Cartes partagées dans cette discussion. Joue exactement la même île et les mêmes réglages. Ton meilleur résultat sera renvoyé dans la discussion.",
       "list.empty":
         "Aucun défi pour l'instant. Lance une partie et utilise le bouton du menu pendant la partie pour la partager dans la discussion !",
-      "list.unavailable":
-        "L'intégration à la discussion n'est pas disponible ici. Les défis apparaissent quand cette application est utilisée dans Delta Chat ou une autre messagerie webxdc.",
       "list.yourBestWin": "Ton meilleur : victoire à la manche {round}",
       "list.yourBestLoss": "Ton meilleur : défaite à la manche {round}",
       "list.youGaveUp": "Tu as abandonné",
@@ -645,8 +633,6 @@ export const I18N = (() => {
       "chat.resultGaveUpDaily":
         "{name} ha abbandonato la sfida del giorno ({date}) {modeSuffix}",
 
-      "toast.chatUnavailable":
-        "L'integrazione con la chat è disponibile solo dentro un messenger webxdc.",
       "toast.sendFailed": "Impossibile inviare l'aggiornamento.",
       "toast.colorNotOccupied":
         "Il tuo colore deve essere una delle posizioni di partenza occupate.",
@@ -687,8 +673,6 @@ export const I18N = (() => {
         "Mappe condivise in questa chat. Gioca la stessa isola e le stesse impostazioni. Il tuo miglior risultato torna nella chat.",
       "list.empty":
         "Ancora nessuna sfida. Inizia una partita e usa il pulsante del menu durante il gioco per condividerla nella chat!",
-      "list.unavailable":
-        "L'integrazione con la chat non è disponibile qui. Le sfide compaiono quando questa app viene usata in Delta Chat o in un altro messenger webxdc.",
       "list.yourBestWin": "Il tuo meglio: vittoria al round {round}",
       "list.yourBestLoss": "Il tuo meglio: sconfitta al round {round}",
       "list.youGaveUp": "Hai abbandonato",
@@ -825,8 +809,6 @@ export const I18N = (() => {
       "chat.resultGaveUpDaily":
         "{name} ha abandonado el reto del día ({date}) {modeSuffix}",
 
-      "toast.chatUnavailable":
-        "La integración con el chat solo está disponible dentro de una mensajería webxdc.",
       "toast.sendFailed": "No se pudo enviar la actualización.",
       "toast.colorNotOccupied":
         "Tu color debe ser una de las posiciones iniciales ocupadas.",
@@ -868,8 +850,6 @@ export const I18N = (() => {
         "Mapas compartidos en este chat. Juega exactamente la misma isla y los mismos ajustes. Tu mejor resultado se envía de vuelta al chat.",
       "list.empty":
         "Aún no hay retos. ¡Empieza una partida y usa el botón del menú durante el juego para compartirla en el chat!",
-      "list.unavailable":
-        "La integración con el chat no está disponible aquí. Los retos aparecen cuando esta app se usa en Delta Chat u otra mensajería webxdc.",
       "list.yourBestWin": "Tu mejor: victoria en la ronda {round}",
       "list.yourBestLoss": "Tu mejor: derrota en la ronda {round}",
       "list.youGaveUp": "Has abandonado",
@@ -1005,8 +985,6 @@ export const I18N = (() => {
       "chat.resultGaveUpDaily":
         "{name} desistiu do desafio do dia ({date}) {modeSuffix}",
 
-      "toast.chatUnavailable":
-        "A integração com o chat só está disponível dentro de um mensageiro webxdc.",
       "toast.sendFailed": "Não foi possível enviar a atualização.",
       "toast.colorNotOccupied":
         "A tua cor tem de ser uma das posições iniciais ocupadas.",
@@ -1047,8 +1025,6 @@ export const I18N = (() => {
         "Mapas partilhados neste chat. Joga exatamente a mesma ilha e as mesmas definições. O teu melhor resultado volta para o chat.",
       "list.empty":
         "Ainda não há desafios. Começa um jogo e usa o botão do menu durante o jogo para o partilhar no chat!",
-      "list.unavailable":
-        "A integração com o chat não está disponível aqui. Os desafios aparecem quando esta app é usada no Delta Chat ou noutro mensageiro webxdc.",
       "list.yourBestWin": "O teu melhor: vitória na ronda {round}",
       "list.yourBestLoss": "O teu melhor: derrota na ronda {round}",
       "list.youGaveUp": "Desististe",

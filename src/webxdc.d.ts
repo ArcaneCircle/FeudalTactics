@@ -1,25 +1,11 @@
-interface WebxdcUpdate {
-  payload?: unknown;
-  info?: string;
-  href?: string;
-  summary?: string;
-  notify?: string;
+import type { Webxdc } from "@webxdc/types";
+import type { ChatPayload } from "./app";
+
+declare global {
+  interface Window {
+    webxdc: Webxdc<ChatPayload>;
+    __feudalTactics?: Record<string, unknown>;
+  }
 }
 
-interface WebxdcApi {
-  selfAddr: string;
-  selfName: string;
-  setUpdateListener(
-    listener: (update: WebxdcUpdate, serial: number) => void,
-    serial?: number,
-  ): void;
-  sendUpdate(update: WebxdcUpdate, description: string): void;
-}
-
-interface Window {
-  webxdc?: WebxdcApi;
-}
-
-interface Window {
-  __feudalTactics?: Record<string, unknown>;
-}
+export {};
