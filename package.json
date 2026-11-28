@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@webxdc/types": "latest",
     "@webxdc/vite-plugins": "latest",
     "prettier": "latest",
     "typescript": "^5.9.3",

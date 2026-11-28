@@ -15,6 +15,22 @@ import {
   javaRound,
   WIN_LANDMASS_PERCENTAGE,
 } from "./core";
+import type {
+  GameState,
+  GameStateData,
+  GameConfig,
+  GamePlayer,
+  Kingdom,
+  Tile,
+  Content as ContentType,
+  UnitType,
+  UnitStrength,
+  IntelligenceLevel,
+  Intelligence,
+  MapSizeName,
+  DensityName,
+  PlayerMove,
+} from "./core";
 import { BotAi } from "./bot";
 import {
   PLAYER_COLOR_CSS,
@@ -25,12 +41,94 @@ import {
 } from "./render";
 import "./styles.css";
 
+interface SetupConfig {
+  seed: number;
+  playerCount: number;
+  humanIndex: number;
+  botLevel: IntelligenceLevel;
+  mapSize: MapSizeName;
+  density: DensityName;
+  landMass: number;
+  challengeId?: string | null;
+}
+
+interface PartialLinkConfig {
+  seed: number | null;
+  playerCount: number | null;
+  humanIndex: number | null;
+  botLevel: IntelligenceLevel | null;
+  mapSize: MapSizeName | null;
+  density: DensityName | null;
+}
+
+interface ChallengeMeta extends SetupConfig {
+  round?: number | null;
+  created?: number;
+  creator?: string;
+  creatorAddr?: string | null;
+  mode?: IntelligenceLevel | null;
+}
+
+interface GameBundle {
+  save: GameStateData;
+  undo?: GameStateData[] | null;
+}
+
+interface ChallengeResult {
+  t: "result";
+  addr: string;
+  name: string;
+  victory: boolean;
+  round: number;
+  aborted: boolean;
+  created: number;
+  mode: IntelligenceLevel | null;
+  seed?: number;
+  playerCount?: number;
+  humanIndex?: number;
+  botLevel?: IntelligenceLevel;
+  mapSize?: MapSizeName;
+  density?: DensityName;
+}
+
+interface ChatChallenge {
+  meta: ChallengeMeta | null;
+  results: ChallengeResult[];
+  daily?: boolean;
+}
+
+type ChatPayload = {
+  t?: "challenge" | "result" | "mp" | "daily";
+  addr?: string;
+  name?: string;
+  victory?: boolean;
+  round?: number | null;
+  aborted?: boolean;
+} & Partial<ChallengeMeta>;
+
+interface DialogButton {
+  label: string;
+  action?: () => void;
+  primary?: boolean;
+  subtle?: boolean;
+  hidden?: boolean;
+}
+
+interface InkBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 const App = {
-  gs: null, // authoritative game state (prepared, with derived indexes)
+  gs: null as GameState | null,
   camera: new MapCamera(),
-  renderer: null,
-  undoStack: [], // serialized snapshots of the current turn
-  lastTap: { key: null, time: 0 },
+  renderer: null as MapRenderer | null,
+  undoStack: [] as GameStateData[],
+  hudHeldObject: undefined as string | null | undefined,
+  lastFrameTs: 0,
+  lastTap: { key: null as string | null, time: 0 },
   enemyRunning: false,
   skipEnemyDisplay: false,
   prefs: {
@@ -39,22 +137,44 @@ const App = {
     warnForgotten: true,
     autoEnd: false,
   },
-  challengeReported: false, // a challenge result was already sent this game
-  spectating: false, // the player was defeated and watches the bots finish
-  pendingMoveTimer: null,
+  challengeReported: false,
+  spectating: false,
+  pendingMoveTimer: null as ReturnType<typeof setTimeout> | null,
   gameOverShown: false,
-  botGenerator: null,
-  botTimer: null,
+  botGenerator: null as Generator<void> | null,
+  botTimer: null as ReturnType<typeof setInterval> | null,
+
+  activeIsHuman(): boolean {
+    if (!App.gs) return false;
+    const active = App.gs.players[App.gs.playerTurn];
+    if (active.type !== "HUMAN") return false;
+    // while spectating, the (defeated) human seat is played out automatically
+    return !App.spectating;
+  },
+
+  maybeStartEnemyTurn(): void {
+    if (!App.gs) return;
+    if (App.activeIsHuman()) {
+      App.skipEnemyDisplay = false;
+      UI.updateHud();
+      return;
+    }
+    if (App.spectating) {
+      Flow.autoPlaySeat();
+      return;
+    }
+    Flow.startEnemyTurn();
+  },
 };
 
 // ---------------------------------------------------------------------------
 // Persistence (localStorage survives app restarts on the same device)
 // ---------------------------------------------------------------------------
 const Store = {
-  key(name) {
+  key(name: string): string {
     return "feudaltactics.xdc." + name;
   },
-  get(name, fallback) {
+  get<T>(name: string, fallback: T): T {
     try {
       const raw = localStorage.getItem(Store.key(name));
       return raw == null ? fallback : JSON.parse(raw);
@@ -62,19 +182,19 @@ const Store = {
       return fallback;
     }
   },
-  set(name, value) {
+  set(name: string, value: unknown): void {
     try {
       localStorage.setItem(Store.key(name), JSON.stringify(value));
     } catch (e) {
       /* storage may be unavailable */
     }
   },
-  remove(name) {
+  remove(name: string): void {
     try {
       localStorage.removeItem(Store.key(name));
     } catch (e) {}
   },
-  trySet(name, value) {
+  trySet(name: string, value: unknown): boolean {
     try {
       localStorage.setItem(Store.key(name), JSON.stringify(value));
       return true;
@@ -84,47 +204,108 @@ const Store = {
   },
 };
 
-App.activeIsHuman = function () {
-  if (!App.gs) return false;
-  const active = App.gs.players[App.gs.playerTurn];
-  if (active.type !== "HUMAN") return false;
-  // while spectating, the (defeated) human seat is played out automatically
-  return !App.spectating;
-};
-
-App.maybeStartEnemyTurn = function () {
-  if (!App.gs) return;
-  if (App.activeIsHuman()) {
-    App.skipEnemyDisplay = false;
-    UI.updateHud();
-    return;
-  }
-  if (App.spectating) {
-    Flow.autoPlaySeat();
-    return;
-  }
-  Flow.startEnemyTurn();
-};
-
 // ---------------------------------------------------------------------------
 // Small DOM helpers
 // ---------------------------------------------------------------------------
-const $ = (id) => document.getElementById(id);
-let toastTimer = null;
-function toast(msg, ms = 2200) {
+/** Every element id this module looks up. All of them exist in index.html, so
+ *  a typo here is a compile error rather than a null at runtime. */
+export type ElementId =
+  | "btn-about"
+  | "btn-challenges"
+  | "btn-daily"
+  | "btn-endturn"
+  | "btn-help"
+  | "btn-howto"
+  | "btn-menu"
+  | "btn-newgame"
+  | "btn-peasant"
+  | "btn-random-seed"
+  | "btn-settings"
+  | "btn-setup-back"
+  | "btn-start"
+  | "btn-tower"
+  | "btn-undo"
+  | "challenge-badge"
+  | "challenge-list"
+  | "challenges"
+  | "color-picker"
+  | "dialog-buttons"
+  | "dialog-text"
+  | "dialog-title"
+  | "gameover-buttons"
+  | "gameover-text"
+  | "gameover-title"
+  | "hand"
+  | "hand-count"
+  | "hand-inner"
+  | "hint"
+  | "hud-bottom"
+  | "hud-line1"
+  | "hud-line2"
+  | "map"
+  | "menu-main"
+  | "pref-auto-end"
+  | "pref-enemy-speed"
+  | "pref-show-enemy-turns"
+  | "pref-warn-forgotten"
+  | "seed-input"
+  | "setup-challenge-note"
+  | "setup-title"
+  | "toast"
+  | "turn-hex";
+
+/** Ids whose element is not a plain HTMLElement. */
+interface ElementTypeById {
+  "turn-hex": SVGSVGElement;
+  "seed-input": HTMLInputElement;
+  "pref-enemy-speed": HTMLSelectElement;
+  "pref-show-enemy-turns": HTMLInputElement;
+  "pref-warn-forgotten": HTMLInputElement;
+  "pref-auto-end": HTMLInputElement;
+  map: HTMLCanvasElement;
+  // plain buttons and text nodes
+  "btn-endturn": HTMLButtonElement;
+  "btn-undo": HTMLButtonElement;
+  "btn-tower": HTMLButtonElement;
+  "btn-peasant": HTMLButtonElement;
+  "hand-count": HTMLElement;
+  "gameover-title": HTMLElement;
+  "gameover-text": HTMLElement;
+  "dialog-title": HTMLElement;
+  "dialog-text": HTMLElement;
+}
+
+type ElementById<K extends ElementId> = K extends keyof ElementTypeById
+  ? ElementTypeById[K]
+  : HTMLElement;
+
+/** A static element that must exist; missing markup is a bug, not a state. */
+function $<K extends ElementId>(id: K): ElementById<K> {
+  const el = document.getElementById(id);
+  if (!el) throw new Error("missing element #" + id);
+  return el as unknown as ElementById<K>;
+}
+
+/** For ids computed at runtime: returns null instead of throwing. */
+function $opt(id: string): HTMLElement | null {
+  return document.getElementById(id);
+}
+
+let toastTimer: ReturnType<typeof setTimeout> | null = null;
+function toast(msg: string, ms = 2200): void {
   const t = $("toast");
   t.textContent = msg;
   t.classList.remove("hidden");
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.add("hidden"), ms);
 }
-function show(id) {
-  $(id).classList.remove("hidden");
+function show(id: string): void {
+  $opt(id)?.classList.remove("hidden");
 }
-function hide(id) {
-  $(id).classList.add("hidden");
+function hide(id: string): void {
+  $opt(id)?.classList.add("hidden");
 }
-function showOverlayOnly(id) {
+function showOverlayOnly(id: string): void {
   for (const o of [
     "menu",
     "setup",
@@ -137,7 +318,7 @@ function showOverlayOnly(id) {
     else hide(o);
   }
 }
-function hideAllOverlays() {
+function hideAllOverlays(): void {
   for (const o of [
     "menu",
     "setup",
@@ -149,7 +330,7 @@ function hideAllOverlays() {
     hide(o);
 }
 
-function dialog(title, text, buttons) {
+function dialog(title: string, text: string, buttons: DialogButton[]): void {
   $("dialog-title").textContent = title;
   $("dialog-text").textContent = text;
   const wrap = $("dialog-buttons");
@@ -173,6 +354,17 @@ function dialog(title, text, buttons) {
 // webxdc
 // ---------------------------------------------------------------------------
 
+const LINK_FIELDS = [
+  "seed",
+  "playerCount",
+  "humanIndex",
+  "botLevel",
+  "mapSize",
+  "density",
+] as const;
+
+type LinkField = (typeof LINK_FIELDS)[number];
+
 const DeepLink = {
   FIELDS: {
     seed: "s",
@@ -181,45 +373,40 @@ const DeepLink = {
     botLevel: "d",
     mapSize: "m",
     density: "x",
-  },
+  } as Record<LinkField, string>,
 
   // Builds the href for a payload, or null if it has no complete setup.
-  forPayload(p) {
+  forPayload(p: ChatPayload | ChallengeMeta | null | undefined): string | null {
     if (!p || typeof p !== "object") return null;
-    const q = [];
-    for (const k of [
-      "seed",
-      "playerCount",
-      "humanIndex",
-      "botLevel",
-      "mapSize",
-      "density",
-    ]) {
-      if (p[k] != null)
-        q.push(DeepLink.FIELDS[k] + "=" + encodeURIComponent(p[k]));
+    const q: string[] = [];
+    const rec = p as Record<string, unknown>;
+    for (const k of LINK_FIELDS) {
+      const v = rec[k];
+      if (v != null)
+        q.push(DeepLink.FIELDS[k] + "=" + encodeURIComponent(String(v)));
     }
     if (q.length < 6) return null;
     return "index.html?" + q.join("&");
   },
 
-  parse() {
+  parse(): { seed: number; cfg: PartialLinkConfig } | null {
     try {
       const url = new URL(window.location.href);
       let params = url.searchParams;
       if (!params.get(DeepLink.FIELDS.seed) && url.hash.length > 1)
         params = new URLSearchParams(url.hash.slice(1));
       const f = DeepLink.FIELDS;
-      const num = (v) =>
+      const num = (v: string | null): number | null =>
         v != null && v !== "" && isFinite(parseInt(v, 10))
           ? parseInt(v, 10)
           : null;
-      const cfg = {
+      const cfg: PartialLinkConfig = {
         seed: num(params.get(f.seed)),
         playerCount: num(params.get(f.playerCount)),
         humanIndex: num(params.get(f.humanIndex)),
-        botLevel: params.get(f.botLevel),
-        mapSize: params.get(f.mapSize),
-        density: params.get(f.density),
+        botLevel: params.get(f.botLevel) as IntelligenceLevel | null,
+        mapSize: params.get(f.mapSize) as MapSizeName | null,
+        density: params.get(f.density) as DensityName | null,
       };
       const complete =
         cfg.seed != null &&
@@ -229,7 +416,7 @@ const DeepLink = {
         cfg.mapSize &&
         cfg.density;
       if (!complete) return null;
-      return { seed: cfg.seed, cfg };
+      return { seed: cfg.seed as number, cfg };
     } catch (e) {
       return null;
     }
@@ -241,10 +428,13 @@ const DeepLink = {
   // New Game dialog opens pre-filled with the shared map, and Start begins the
   // same game. The shared game then runs as a challenge, so its result is
   // posted back to the chat exactly as if Play had been pressed.
-  apply(target) {
+  apply(target: { seed: number; cfg: PartialLinkConfig }): boolean {
     if (!target || !target.cfg) return false;
     const day = Daily.dateOf(target.cfg.seed);
-    if (day) return Setup.openDaily(day);
+    if (day) {
+      Setup.openDaily(day);
+      return true;
+    }
     hideAllOverlays();
     show("setup");
     Setup.prefill(target.cfg, "challenge");
@@ -261,7 +451,7 @@ const Daily = {
   SEED_LENGTH: 8,
 
   // "Y-M-D" of a daily seed, or null if the value is not a daily.
-  dateOf(seed) {
+  dateOf(seed: unknown): string | null {
     const str = String(seed == null ? "" : seed).trim();
     if (str.length !== Daily.SEED_LENGTH || !/^\d+$/.test(str)) return null;
     const y = Number(str.slice(0, 4));
@@ -271,13 +461,13 @@ const Daily = {
     return y + "-" + m + "-" + d;
   },
 
-  isDaily(seed) {
+  isDaily(seed: unknown): boolean {
     return Daily.dateOf(seed) != null;
   },
 
   // Canonical "Y-M-D". Accepts a Date, an already normalised key or nothing for
   // today.
-  key(d) {
+  key(d?: string | Date): string {
     if (typeof d === "string") {
       const s = d.trim();
       if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) {
@@ -293,20 +483,20 @@ const Daily = {
   },
 
   // day/month/year -> seed, so the seed itself reads as a date
-  seed(key) {
+  seed(key: string): number {
     const [y, m, d] = key.split("-").map(Number);
     return y * 10000 + m * 100 + d;
   },
 
   // "1/1/2026" - the form shown in chat
-  label(key) {
+  label(key: string): string {
     const [y, m, d] = key.split("-").map(Number);
     return `${d}/${m}/${y}`;
   },
 
   // A random seed is 13 digits like the original game's currentTimeMillis(),
   // which can never be mistaken for an 8-digit daily.
-  randomSeed() {
+  randomSeed(): number {
     const now = Date.now();
     return String(now).length === 13
       ? now
@@ -322,28 +512,34 @@ const Daily = {
     botLevel: "LEVEL_3", // hard, the default
     mapSize: "MEDIUM",
     density: "DENSE",
+  } as {
+    playerCount: number;
+    humanIndex: number;
+    botLevel: IntelligenceLevel;
+    mapSize: MapSizeName;
+    density: DensityName;
   },
 
   // Which difficulty a daily result was played on. Prefers what was actually
   // played; falls back to the challenge's own setting.
-  difficultyOf(difficulty) {
-    const key =
+  difficultyOf(difficulty: unknown): IntelligenceLevel {
+    const key: unknown =
       typeof difficulty === "string"
         ? difficulty
-        : difficulty && difficulty.difficulty;
-    return key || Daily.SETUP.botLevel;
+        : difficulty && (difficulty as { difficulty?: unknown }).difficulty;
+    return (key as IntelligenceLevel) || Daily.SETUP.botLevel;
   },
 
   // "hard mode" from LEVEL_3, in the player's language
-  modeLabel(difficulty) {
+  modeLabel(difficulty: unknown): string {
     const name =
       (INTELLIGENCE[Daily.difficultyOf(difficulty)] || {}).name || "?";
     return t("mode.label", { mode: name });
   },
 
-  meta(key) {
+  meta(key?: string): ChallengeMeta {
     const k = key || Daily.key();
-    return Object.assign(
+    const meta: ChallengeMeta = Object.assign(
       {
         seed: Daily.seed(k),
         landMass: MAP_SIZES.MEDIUM,
@@ -351,16 +547,17 @@ const Daily = {
       },
       Daily.SETUP,
     );
+    return meta;
   },
 };
 
 const Chat = {
   available: false,
-  challenges: new Map(), // id -> {meta, results:[...], prevMeta}
+  challenges: new Map<string, ChatChallenge>(),
   selfAddr: "local",
-  selfName: null, // set below: translated "You" until webxdc provides a name
+  selfName: null as string | null,
 
-  init() {
+  init(): void {
     try {
       if (typeof window !== "undefined" && window.webxdc) {
         Chat.available = true;
@@ -378,48 +575,52 @@ const Chat = {
     }
   },
 
-  handleUpdate(update) {
-    const p = update && update.payload;
-    if (!p || typeof p !== "object") return;
+  handleUpdate(update: WebxdcUpdate): void {
+    const raw = update && update.payload;
+    if (!raw || typeof raw !== "object") return;
+    const p = raw as ChatPayload;
     const id = Chat.idFor(p);
     if (id == null) return;
     if (p.t === "challenge") {
-      const c = Chat.challenges.get(id) || { results: [] };
+      const c = Chat.challenges.get(id) || { meta: null, results: [] };
       c.meta = {
-        seed: p.seed,
-        creator: p.creator || "?",
-        creatorAddr: p.creatorAddr || (c.meta && c.meta.creatorAddr) || null,
-        playerCount: p.playerCount,
-        botLevel: p.botLevel,
-        mapSize: p.mapSize,
-        density: p.density,
-        humanIndex: p.humanIndex,
-        created: p.created || 0,
+        seed: p.seed as number,
+        creator: (p.creator as string) || "?",
+        creatorAddr:
+          (p.creatorAddr as string) || (c.meta && c.meta.creatorAddr) || null,
+        playerCount: p.playerCount as number,
+        botLevel: p.botLevel as IntelligenceLevel,
+        mapSize: p.mapSize as MapSizeName,
+        density: p.density as DensityName,
+        humanIndex: p.humanIndex as number,
+        landMass: (p.landMass as number) || MAP_SIZES[p.mapSize as MapSizeName],
+        created: (p.created as number) || 0,
       };
       Chat.challenges.set(id, c);
       if (App.gs == null) UI.updateChallengeBadge();
     } else if (p.t === "result") {
       let c = Chat.challenges.get(id);
       if (!c && Daily.dateOf(id)) {
-        c = { meta: Daily.meta(Daily.dateOf(id)), results: [] };
+        c = { meta: Daily.meta(Daily.dateOf(id) as string), results: [] };
         Chat.challenges.set(id, c);
       }
       if (!c) return;
       // one result per player and challenge (keep the best/earliest)
       // one result per player *and mode*: a daily lets people pick a difficulty,
       // and an easy win should not overwrite a hard one
-      const mode = p.mode || null;
+      const mode = (p.mode as IntelligenceLevel) || null;
       const dup = c.results.findIndex(
         (r) => r.addr === p.addr && (r.mode || null) === mode,
       );
-      const entry = {
-        addr: p.addr,
-        name: p.name || "?",
+      const entry: ChallengeResult = {
+        t: "result",
+        addr: p.addr as string,
+        name: (p.name as string) || "?",
         victory: !!p.victory,
-        round: p.round || 0,
+        round: (p.round as number) || 0,
         aborted: !!p.aborted,
         mode,
-        created: p.created || 0,
+        created: (p.created as number) || 0,
       };
       if (dup >= 0) {
         const old = c.results[dup];
@@ -432,17 +633,14 @@ const Chat = {
       } else {
         c.results.push(entry);
       }
-      if (
-        document.getElementById("challenges") &&
-        !document.getElementById("challenges").classList.contains("hidden")
-      ) {
+      if (!$("challenges").classList.contains("hidden")) {
         UI.renderChallengeList();
       }
       UI.updateChallengeBadge();
     }
   },
 
-  send(payload, info, applyLocally) {
+  send(payload: ChatPayload, info: string, applyLocally?: boolean): boolean {
     if (!Chat.available) {
       toast(t("toast.chatUnavailable"));
       return false;
@@ -457,9 +655,9 @@ const Chat = {
       // Only `payload` and `info` are set (plus `href` where it applies).
       // `summary` would repeat the same text beside the app icon, and `notify`
       // would push a ping for every challenge and result - neither is wanted.
-      const update = { payload, info };
+      const update: WebxdcUpdate = { payload, info };
       if (href) update.href = href;
-      window.webxdc.sendUpdate(update, "");
+      (window.webxdc as WebxdcApi).sendUpdate(update, "");
     } catch (e) {
       toast(t("toast.sendFailed"));
       return false;
@@ -469,8 +667,8 @@ const Chat = {
   },
 
   // de-duplicated local application of an update (own sends + listener)
-  applied: new Set(),
-  applySeen(payload) {
+  applied: new Set<string>(),
+  applySeen(payload: ChatPayload | null | undefined): void {
     const key =
       payload && payload.t === "challenge" ? "c:" + Chat.idFor(payload) : null;
     if (key) {
@@ -480,36 +678,47 @@ const Chat = {
     Chat.handleUpdate({ payload });
   },
 
-  idFor(p) {
+  /** The name to post under. Startup guarantees it is set before any send. */
+  name(): string {
+    return Chat.selfName || t("ui.you");
+  },
+
+  idFor(p: ChatPayload | null | undefined): string | null {
     return p && p.seed != null ? String(p.seed) : null;
   },
 
-  describeMap(meta) {
+  describeMap(meta: Partial<ChallengeMeta>): string {
     return t("chat.mapDetails", {
-      difficulty: (INTELLIGENCE[meta.botLevel] || {}).name || "?",
-      size: mapSizeName(meta.mapSize) || "?",
-      players: meta.playerCount,
-      seed: meta.seed,
+      difficulty:
+        (INTELLIGENCE[meta.botLevel as IntelligenceLevel] || {}).name || "?",
+      size: (meta.mapSize && mapSizeName(meta.mapSize)) || "?",
+      players: meta.playerCount as number,
+      seed: meta.seed as number,
     });
   },
 
-  challengeInfoText(meta) {
+  challengeInfoText(meta: ChallengeMeta): string {
     const day = Daily.dateOf(meta && meta.seed);
     if (day)
       return t("chat.sharedDaily", {
-        name: Chat.selfName,
+        name: Chat.name(),
         date: Daily.label(day),
       });
     return t("chat.sharedChallenge", {
-      name: Chat.selfName,
-      difficulty: (INTELLIGENCE[meta.botLevel] || {}).name || "?",
-      size: mapSizeName(meta.mapSize) || "?",
+      name: Chat.name(),
+      difficulty: INTELLIGENCE[meta.botLevel].name,
+      size: mapSizeName(meta.mapSize),
       players: meta.playerCount,
       seed: meta.seed,
     });
   },
 
-  resultInfoText(setup, victory, round, aborted) {
+  resultInfoText(
+    setup: Partial<ChallengeMeta>,
+    victory: boolean,
+    round: number,
+    aborted: boolean,
+  ): string {
     const key = aborted ? "GaveUp" : victory ? "Beat" : "Lost";
     const day = Daily.dateOf(setup && setup.seed);
     if (day) {
@@ -521,27 +730,31 @@ const Chat = {
           })
         : "";
       return t("chat.result" + key + "Daily", {
-        name: Chat.selfName,
+        name: Chat.name(),
         date: Daily.label(day),
         modeSuffix,
       }).replace(/\s+$/, "");
     }
-    if (!setup) {
+    if (!setup || setup.seed == null) {
       return aborted
-        ? t("chat.resultGaveUpShort", { name: Chat.selfName })
-        : t("chat.result" + key + "Short", { name: Chat.selfName, round });
+        ? t("chat.resultGaveUpShort", { name: Chat.name() })
+        : t("chat.result" + key + "Short", { name: Chat.name(), round });
     }
     return t("chat.result" + key, {
-      name: Chat.selfName,
+      name: Chat.name(),
       round,
-      map: Chat.describeMap(setup),
+      map: Chat.describeMap(setup as ChallengeMeta),
     });
   },
 
-  sendChallenge(meta) {
+  sendChallenge(meta: ChallengeMeta): boolean {
     return Chat.send(
       Object.assign(
-        { t: "challenge", creator: Chat.selfName, creatorAddr: Chat.selfAddr },
+        {
+          t: "challenge" as const,
+          creator: Chat.name(),
+          creatorAddr: Chat.selfAddr,
+        },
         meta,
       ),
       Chat.challengeInfoText(meta),
@@ -549,10 +762,17 @@ const Chat = {
     );
   },
 
-  sendResult(id, victory, round, aborted, mode, cfgIn) {
+  sendResult(
+    id: string | null,
+    victory: boolean,
+    round: number,
+    aborted: boolean,
+    mode?: IntelligenceLevel | null,
+    cfgIn?: ChallengeMeta | null,
+  ): boolean {
     const c = id ? Chat.challenges.get(id) : null;
     const cfg = cfgIn || (c && c.meta) || null;
-    const setup = cfg
+    const setup: Partial<ChallengeMeta> = cfg
       ? {
           seed: cfg.seed,
           playerCount: cfg.playerCount,
@@ -569,9 +789,9 @@ const Chat = {
     return Chat.send(
       Object.assign(
         {
-          t: "result",
+          t: "result" as const,
           addr: Chat.selfAddr,
-          name: Chat.selfName,
+          name: Chat.name(),
           victory,
           round,
           aborted: !!aborted,
@@ -584,7 +804,7 @@ const Chat = {
   },
 
   // best result per challenge (by player)
-  bestFor(id) {
+  bestFor(id: string): ChallengeResult | null {
     const c = Chat.challenges.get(id);
     if (!c) return null;
     let best = null;
@@ -600,7 +820,7 @@ const Chat = {
     return best;
   },
 
-  beatenCount() {
+  beatenCount(): number {
     if (Store.get("challengesSeen", false)) return 0;
     return 0;
   },
@@ -627,12 +847,12 @@ const Flow = {
     $("pref-auto-end").checked = App.prefs.autoEnd;
   },
 
-  setupFromConfig(cfg) {
-    const players = [];
+  setupFromConfig(cfg: SetupConfig): GameState {
+    const players: GamePlayer[] = [];
     for (let i = 0; i < cfg.playerCount; i++) {
       players.push({
         index: i,
-        type: i === cfg.humanIndex ? "HUMAN" : "BOT",
+        type: (i === cfg.humanIndex ? "HUMAN" : "BOT") as GamePlayer["type"],
         roundOfDefeat: null,
       });
     }
@@ -661,7 +881,7 @@ const Flow = {
   },
 
   // Campaign of a new game from the setup screen
-  startFromSetup() {
+  startFromSetup(): void {
     // The chosen colour lives in Setup.values.humanIndex (set by renderColors).
     // This used to read a `data-selected` attribute that nothing ever wrote, so
     // the picked colour was silently ignored and player 1 was always used.
@@ -673,7 +893,7 @@ const Flow = {
     }
     let seed = parseInt($("seed-input").value, 10);
     if (!isFinite(seed) || seed < 0) seed = Daily.randomSeed();
-    const cfg = {
+    const cfg: SetupConfig = {
       seed,
       playerCount: count,
       humanIndex,
@@ -685,7 +905,7 @@ const Flow = {
     // Opened from a link: if nothing was changed, play it as that map so the
     // result is reported back to the chat. Editing any value turns it back into
     // a normal game.
-    let challenge = null;
+    let challenge: string | null = null;
     const link = Setup.challenge;
     if (link && link.cfg) {
       const c = link.cfg;
@@ -705,7 +925,7 @@ const Flow = {
     this.beginGame(cfg, challenge);
   },
 
-  beginGame(cfg, challenge) {
+  beginGame(cfg: SetupConfig, challenge?: string | null): void {
     App.challengeReported = false;
     App.undoStack = [];
     Store.remove("game");
@@ -724,14 +944,14 @@ const Flow = {
   },
 
   // True while the running game is the challenge of the day.
-  isDaily(gs) {
+  isDaily(gs?: GameState | null): boolean {
     const g = gs || App.gs;
     return !!(g && g.config && Daily.isDaily(g.config.seed));
   },
 
   // Is this map already in the chat? Either it was played from a link, or a
   // challenge for its seed is known. Dailies are in every chat by definition.
-  alreadyShared(gs) {
+  alreadyShared(gs?: GameState | null): boolean {
     const g = gs || App.gs;
     if (!g || !g.config) return false;
     if (Flow.isDaily(g)) return true;
@@ -740,11 +960,14 @@ const Flow = {
   },
 
   // Build the payload for "I beat this map in round N — can you?"
-  challengeMetaFromState(gs, round) {
+  challengeMetaFromState(
+    gs: GameState,
+    round?: number | null,
+  ): ChallengeMeta | null {
     const cfg = gs.config;
     if (!cfg) return null;
     return {
-      seed: cfg.seed,
+      seed: cfg.seed as number,
       playerCount: cfg.playerCount,
       botLevel: cfg.botLevel,
       mapSize: cfg.mapSize,
@@ -756,34 +979,40 @@ const Flow = {
     };
   },
 
-  announceChallenge() {
-    const c = Chat.challenges.get(App.gs.challengeId);
+  announceChallenge(): void {
+    const c =
+      App.gs && App.gs.challengeId != null
+        ? Chat.challenges.get(App.gs.challengeId)
+        : null;
     if (c && c.meta && c.meta.creator)
       toast(`Challenge by ${c.meta.creator}`, 2600);
   },
 
-  snapshot() {
-    return GameStateHelper.serialize(App.gs);
+  snapshot(): GameStateData {
+    return GameStateHelper.serialize(App.gs as GameState);
   },
 
-  pushUndo() {
+  pushUndo(): void {
     App.undoStack.push(Flow.snapshot());
     if (App.undoStack.length > 200) App.undoStack.shift();
     Flow.saveGame();
   },
 
-  clearUndo() {
+  clearUndo(): void {
     const had = App.undoStack.length > 0;
     App.undoStack = [];
     if (!had) return;
-    const bundle = Store.get("game", null);
+    const bundle = Store.get<GameBundle | null>("game", null);
     if (bundle) Store.trySet("game", { save: bundle.save, undo: [] });
   },
 
-  saveGame() {
+  saveGame(): void {
     if (!App.gs || Flow.isGameOver()) return;
     const stack = App.undoStack;
-    const bundle = { save: Flow.snapshot(), undo: stack };
+    const bundle = {
+      save: Flow.snapshot(),
+      undo: stack as GameStateData[] | null,
+    };
     if (!Store.trySet("game", bundle)) {
       App.undoStack = [];
       if (!Store.trySet("game", { save: bundle.save, undo: null })) {
@@ -792,9 +1021,11 @@ const Flow = {
     }
   },
 
-  restoreIfAny() {
-    const bundle = Store.get("game", null);
-    const save = bundle ? bundle.save : Store.get("save", null);
+  restoreIfAny(): boolean {
+    const bundle = Store.get<GameBundle | null>("game", null);
+    const save = bundle
+      ? bundle.save
+      : Store.get<GameStateData | null>("save", null);
     if (!save) return false;
     try {
       const gs = GameStateHelper.fromSerialized(save);
@@ -814,26 +1045,26 @@ const Flow = {
     }
   },
 
-  isGameOver() {
+  isGameOver(): boolean {
     if (!App.gs) return false;
     const alive = App.gs.players.filter((p) => p.roundOfDefeat == null);
     return alive.length <= 1 || App.gs.winner != null;
   },
 
-  human() {
-    return App.gs ? App.gs.players.find((p) => p.type === "HUMAN") : null;
+  human(): GamePlayer | null {
+    return (App.gs && App.gs.players.find((p) => p.type === "HUMAN")) || null;
   },
 
-  activeIsHuman() {
+  activeIsHuman(): boolean {
     return App.activeIsHuman();
   },
 
-  maybeStartEnemyTurn() {
+  maybeStartEnemyTurn(): void {
     return App.maybeStartEnemyTurn();
   },
 
   // While spectating, the defeated human seat has no kingdoms left; skip it.
-  autoPlaySeat() {
+  autoPlaySeat(): void {
     if (!App.gs || !App.spectating) return;
     const active = App.gs.players[App.gs.playerTurn];
     if (active.type !== "HUMAN") {
@@ -854,7 +1085,7 @@ const Flow = {
   },
 
   // Drives one bot turn, yielding between steps so the UI can animate it.
-  startEnemyTurn() {
+  startEnemyTurn(): void {
     if (!App.gs) return;
     const active = App.gs.players[App.gs.playerTurn];
     if (active.type !== "BOT") return;
@@ -884,14 +1115,14 @@ const Flow = {
         Flow.finishEnemyTurn();
         return;
       }
-      App.renderer.updateGameState(App.gs);
+      (App.renderer as MapRenderer).updateGameState(App.gs);
       UI.updateHud();
       App.botTimer = setTimeout(step, speed);
     };
     App.botTimer = setTimeout(step, speed);
   },
 
-  stopEnemyTurn() {
+  stopEnemyTurn(): void {
     if (App.botTimer) {
       clearTimeout(App.botTimer);
       App.botTimer = null;
@@ -900,7 +1131,7 @@ const Flow = {
     App.enemyRunning = false;
   },
 
-  finishEnemyTurn() {
+  finishEnemyTurn(): void {
     if (!App.gs) return;
     // end the bot's turn
     GameStateHelper.endTurn(App.gs);
@@ -915,7 +1146,7 @@ const Flow = {
     App.maybeStartEnemyTurn();
   },
 
-  checkGameEnd() {
+  checkGameEnd(): boolean {
     if (!App.gs) return false;
     const alive = App.gs.players.filter((p) => p.roundOfDefeat == null);
     const human = Flow.human();
@@ -924,6 +1155,7 @@ const Flow = {
       if (!App.gameOverShown) {
         App.spectating = false;
         UI.showGameOver(
+          !App.spectating,
           humanDefeated && App.gs.winner !== (human ? human.index : -1),
         );
       }
@@ -937,7 +1169,11 @@ const Flow = {
   },
 
   // Report the end of a challenge game exactly once per session.
-  reportChallengeEnd(victory, round, aborted) {
+  reportChallengeEnd(
+    victory: boolean,
+    round: number,
+    aborted?: boolean,
+  ): boolean {
     const id = App.gs && App.gs.challengeId;
     if (!id) return false;
     if (App.challengeReported) return false;
@@ -947,9 +1183,9 @@ const Flow = {
       id,
       victory,
       round,
-      aborted,
+      !!aborted,
       cfg && cfg.botLevel,
-      cfg,
+      cfg as ChallengeMeta | null,
     );
     const c = Chat.challenges.get(id);
     if (c) UI.renderChallengeList && UI.renderChallengeList();
@@ -957,7 +1193,7 @@ const Flow = {
   },
 
   // ---------- player input handling ----------
-  onTap(worldX, worldY) {
+  onTap(worldX: number, worldY: number): void {
     if (!App.gs || !Flow.activeIsHuman() || App.enemyRunning || App.spectating)
       return;
     const gs = App.gs;
@@ -1014,7 +1250,7 @@ const Flow = {
     UI.onGameStateChanged(false);
   },
 
-  tryMove(move) {
+  tryMove(move: PlayerMove): boolean {
     const gs = App.gs;
     if (!gs) return false;
     GameStateHelper.prepare(gs);
@@ -1035,9 +1271,9 @@ const Flow = {
     return true;
   },
 
-  afterHumanMove(move) {
-    const gs = App.gs;
-    gs.dirty = true;
+  afterHumanMove(move: PlayerMove): void {
+    // `dirty` is not read anywhere and copy() does not save it; kept as-is.
+    (App.gs as GameState & { dirty?: boolean }).dirty = true;
     UI.onGameStateChanged(false);
     Flow.saveGame();
     if (App.pendingMoveTimer) clearTimeout(App.pendingMoveTimer);
@@ -1061,7 +1297,7 @@ const Flow = {
   // Buying always needs a selected kingdom: the cost comes out of that
   // kingdom's savings. Without one there is nothing to buy from, so bail out
   // silently rather than showing "not enough money".
-  canBuyFromSelection() {
+  canBuyFromSelection(): boolean {
     return !!(
       App.gs &&
       App.gs.activeKingdom != null &&
@@ -1070,10 +1306,11 @@ const Flow = {
     );
   },
 
-  buyPeasant() {
+  buyPeasant(): void {
     if (!Flow.canBuyFromSelection()) return;
     if (Flow.tryMove({ type: "BUY_PEASANT" })) {
-      if (App.gs.heldObject != null && App.gs.heldObject.t === "BARON") {
+      const held = App.gs && App.gs.heldObject;
+      if (held && held.k === "unit" && held.t === "BARON") {
         // upgrades keep the held object; nothing else to do
       }
     } else {
@@ -1081,25 +1318,25 @@ const Flow = {
     }
   },
 
-  buyTower() {
+  buyTower(): void {
     if (!Flow.canBuyFromSelection()) return;
     if (!Flow.tryMove({ type: "BUY_TOWER" })) toast(t("toast.notEnoughTower"));
   },
 
-  undo() {
+  undo(): void {
     if (!App.gs || !Flow.activeIsHuman() || App.enemyRunning) return;
     if (App.undoStack.length === 0) {
       toast(t("toast.nothingToUndo"));
       return;
     }
     const snap = App.undoStack.pop();
-    App.gs = GameStateHelper.fromSerialized(snap);
+    App.gs = GameStateHelper.fromSerialized(snap as GameStateData);
     App.lastTap = { key: null, time: 0 };
     UI.onGameStateChanged(false);
     Flow.saveGame();
   },
 
-  endTurnClick() {
+  endTurnClick(): void {
     if (!App.gs || !Flow.activeIsHuman() || App.enemyRunning) return;
     if (App.gs.heldObject != null) {
       toast(t("toast.placeFirst"));
@@ -1118,7 +1355,7 @@ const Flow = {
     Flow.endTurn(false);
   },
 
-  endTurn(auto) {
+  endTurn(auto?: boolean): void {
     if (!App.gs) return;
     Flow.clearUndo();
     GameStateHelper.endTurn(App.gs);
@@ -1129,8 +1366,8 @@ const Flow = {
     App.maybeStartEnemyTurn();
   },
 
-  allMovesDone() {
-    const gs = App.gs;
+  allMovesDone(): boolean {
+    const gs = App.gs as GameState;
     const activeIndex = gs.players[gs.playerTurn].index;
     for (const k of gs.kingdoms) {
       if (k.player !== activeIndex) continue;
@@ -1147,14 +1384,14 @@ const Flow = {
     return true;
   },
 
-  shareCurrentChallenge() {
+  shareCurrentChallenge(): boolean {
     const gs = App.gs;
     if (!gs) return false;
     // A daily is not shareable: everyone already has the day, and posting its
     // settings as a challenge would put a duplicate map in the chat. Whoever
     // gets here (the menu hides the row) keeps their game untouched.
     if (Flow.isDaily(gs)) return false;
-    const meta = Flow.challengeMetaFromState(gs, null);
+    const meta = Flow.challengeMetaFromState(gs);
     if (!meta) {
       toast(t("toast.noShareable"));
       return false;
@@ -1168,7 +1405,7 @@ const Flow = {
     return true;
   },
 
-  makeChallengeId(cfg) {
+  makeChallengeId(cfg: { seed: number | string }): string {
     return String(cfg.seed);
   },
 };
@@ -1176,6 +1413,22 @@ const Flow = {
 // ---------------------------------------------------------------------------
 // Setup screen state
 // ---------------------------------------------------------------------------
+/** The setup dialog's state. `numbots` stays a string because it comes straight
+ *  from the DOM and is parsed where it is used. */
+interface SetupValues {
+  difficulty: IntelligenceLevel;
+  mapsize: MapSizeName;
+  density: DensityName;
+  numbots: string;
+  humanIndex: number;
+}
+
+/** A challenge the setup dialog is previewing. */
+interface SetupChallenge {
+  cfg: PartialLinkConfig;
+  kind: "shared" | "daily";
+}
+
 const Setup = {
   values: {
     difficulty: "LEVEL_3",
@@ -1186,50 +1439,53 @@ const Setup = {
     density: "DENSE",
     numbots: "5",
     humanIndex: 0,
-  },
+  } as SetupValues,
   // Set when the dialog was opened from a challenge deep link: the game that
   // Start begins is that challenge, not a fresh one.
-  challenge: null, // { id, cfg, kind: "shared" | "daily" }
+  challenge: null as SetupChallenge | null,
 
   // Setup.values doubles as the dialog's state AND the stored preference, so a
   // challenge preview has to snapshot the player's own settings and restore
   // them, otherwise previewing someone's map would silently change the default
   // for the next normal game.
-  saved: null, // snapshot of the player's own values while previewing
+  saved: null as SetupValues | null,
 
   BINDS: [
     ["difficulty", "difficulty"],
     ["mapsize", "mapsize"],
     ["density", "density"],
     ["numbots", "numbots"],
-  ],
+  ] as unknown as [ElementId, keyof SetupValues][],
   locked: false, // true while the challenge of the day is open
 
   // The density is a name in the UI but a number in the generator (Densities
   // enum: LOOSE 3, MEDIUM 0, DENSE -3). Challenge payloads in the wild can
   // carry either, so normalise to the name the dialog uses.
-  densityName(v) {
-    if (typeof v === "string" && DENSITIES[v] != null) return v;
-    for (const k of Object.keys(DENSITIES)) if (DENSITIES[k] === v) return k;
+  densityName(v: unknown): DensityName {
+    if (typeof v === "string" && DENSITIES[v as DensityName] != null)
+      return v as DensityName;
+    for (const k of Object.keys(DENSITIES))
+      if (DENSITIES[k as DensityName] === v) return k as DensityName;
     return "MEDIUM";
   },
 
   // Fills the dialog from a challenge config without starting anything. The
   // values live in the dialog only; cancelling leaves the player's own saved
   // preferences (Store "setup") untouched.
-  prefill(cfg, kind) {
+  prefill(cfg: PartialLinkConfig, kind: "challenge" | "daily"): void {
     Setup.saved = Object.assign({}, Setup.values);
     Setup.challenge =
       kind === "challenge"
         ? { cfg: Object.assign({}, cfg), kind: "shared" }
         : null;
-    Setup.values.difficulty = cfg.botLevel;
-    Setup.values.mapsize = cfg.mapSize;
+    if (cfg.botLevel) Setup.values.difficulty = cfg.botLevel;
+    if (cfg.mapSize) Setup.values.mapsize = cfg.mapSize;
     Setup.values.density = Setup.densityName(cfg.density);
-    Setup.values.numbots = String(Math.max(1, cfg.playerCount - 1));
-    Setup.values.humanIndex = cfg.humanIndex;
+    if (cfg.playerCount != null)
+      Setup.values.numbots = String(Math.max(1, cfg.playerCount - 1));
+    if (cfg.humanIndex != null) Setup.values.humanIndex = cfg.humanIndex;
     for (const [id, key] of Setup.BINDS) {
-      const el = $(id);
+      const el = $opt(id);
       if (!el) continue;
       for (const btn of el.querySelectorAll("button")) {
         btn.classList.toggle(
@@ -1249,10 +1505,10 @@ const Setup = {
   // Opens today's dialog, or the dialog for a shared link's day. A past day is
   // still playable so an old message stays useful; the reporting below treats
   // it like any other daily.
-  openDaily(day) {
+  openDaily(day?: string): void {
     const meta = Daily.meta(day || Daily.key());
     Setup.prefill(meta, "challenge");
-    Setup.challenge.kind = "daily";
+    (Setup.challenge as SetupChallenge).kind = "daily";
     hide("menu");
     show("setup");
     Setup.setMode("daily");
@@ -1263,7 +1519,7 @@ const Setup = {
   // setMode(false), so nothing leaks into a later normal game.
   // `on` is false | "shared" | "daily". A daily keeps the difficulty editable,
   // because that choice is reported in the chat line.
-  lock(on) {
+  lock(on: boolean | "shared" | "daily"): void {
     // Guard the handlers as well as the buttons: a disabled button does not stop
     // a programmatic click, and a changed setting would silently make the daily
     // a different game from everyone else's.
@@ -1273,38 +1529,39 @@ const Setup = {
     // separately: locking is not additive, a previous lock must be undone
     const free = daily ? "difficulty" : null;
     if (free) {
-      const d = $(free);
+      const d = $opt(free);
       if (d) {
         d.classList.remove("locked");
         for (const c of d.querySelectorAll("button")) {
-          c.disabled = false;
+          (c as HTMLButtonElement).disabled = false;
           c.classList.remove("self-disabled");
         }
       }
     }
     const ids = ["color-picker", "seed-input", "btn-random-seed"]
-      .concat(Setup.BINDS.map(([id]) => id))
+      .concat(Setup.BINDS.map(([id]) => id as string))
       .filter((id) => id !== free);
     for (const id of ids) {
-      const el = $(id);
+      const el = $opt(id);
       if (!el) continue;
-      el.classList.toggle("locked", on);
+      el.classList.toggle("locked", !!on);
       // el is either a container of option buttons or a single control (the
       // seed input, the random-seed button) - querySelectorAll excludes el
       const selfControl = el.tagName === "INPUT" || el.tagName === "BUTTON";
       if (selfControl) {
-        el.disabled = on;
+        (el as HTMLInputElement).disabled = !!on;
         // The CSS dims through a `.locked` ancestor, which a single control
         // does not have - it IS the locked element. Mark it so it dims too.
-        el.classList.toggle("self-disabled", on);
+        el.classList.toggle("self-disabled", !!on);
       }
-      for (const c of el.querySelectorAll("button, input")) c.disabled = on;
+      for (const c of el.querySelectorAll<HTMLButtonElement>("button, input"))
+        c.disabled = !!on;
     }
   },
 
   // Banner + button label: makes it obvious that Start begins a shared
   // challenge (and that leaving the values alone plays the identical map).
-  setMode(on) {
+  setMode(on: boolean | "shared" | "daily"): void {
     // `on` is false | "shared" | "daily"
     // Everything except the difficulty is locked for a daily: changing those
     // would silently turn it into a different game. lock() takes the mode
@@ -1360,10 +1617,10 @@ const Setup = {
       }
     }
   },
-  init() {
+  init(): void {
     const saved = Store.get("setup", null);
     if (saved) Object.assign(Setup.values, saved);
-    const bind = (id, key) => {
+    const bind = (id: ElementId, key: keyof SetupValues): void => {
       const el = $(id);
       for (const btn of el.querySelectorAll("button")) {
         btn.classList.toggle(
@@ -1378,7 +1635,8 @@ const Setup = {
               Setup.challenge &&
               Setup.challenge.kind === "daily");
           if (!allowed) return;
-          Setup.values[key] = btn.getAttribute("data-value");
+          (Setup.values as unknown as Record<string, string | number>)[key] =
+            btn.getAttribute("data-value") || "";
           for (const b of el.querySelectorAll("button"))
             b.classList.toggle("active", b === btn);
           Store.set("setup", Setup.values);
@@ -1395,7 +1653,7 @@ const Setup = {
     };
   },
 
-  renderColors() {
+  renderColors(): void {
     const count = parseInt(Setup.values.numbots, 10) + 1;
     const wrap = $("color-picker");
     wrap.innerHTML = "";
@@ -1418,7 +1676,7 @@ const Setup = {
     }
   },
 
-  syncSeedUi(forceNew) {
+  syncSeedUi(forceNew?: boolean): void {
     const input = $("seed-input");
     if (forceNew || !input.value || input.value === "0") {
       // 13 digits like the original game. Retry on the rare same-millisecond
@@ -1436,16 +1694,37 @@ const Setup = {
 // ---------------------------------------------------------------------------
 // Alpha bounding box of one sprite cell, in cell-local pixels, plus a cache keyed
 // by sheet + cell so measuring happens once per sprite and not once per paint.
-const spriteInkCache = new Map();
-function spriteInk(sp) {
+/** A sprite cell plus the measured alpha box around it. */
+interface InkBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  image?: HTMLImageElement;
+}
+
+const spriteInkCache = new Map<string, InkBox | null>();
+function spriteInk(sp: InkBox): InkBox | null {
   const key = sp.w + "x" + sp.h + "@" + sp.x + "," + sp.y;
   const hit = spriteInkCache.get(key);
   if (hit !== undefined) return hit;
   const c = document.createElement("canvas");
   c.width = sp.w;
   c.height = sp.h;
-  const cx = c.getContext("2d", { willReadFrequently: true });
-  cx.drawImage(sp.image, sp.x, sp.y, sp.w, sp.h, 0, 0, sp.w, sp.h);
+  const cx = c.getContext("2d", {
+    willReadFrequently: true,
+  }) as CanvasRenderingContext2D;
+  cx.drawImage(
+    sp.image as HTMLImageElement,
+    sp.x,
+    sp.y,
+    sp.w,
+    sp.h,
+    0,
+    0,
+    sp.w,
+    sp.h,
+  );
   let data;
   try {
     data = cx.getImageData(0, 0, sp.w, sp.h).data;
@@ -1471,23 +1750,36 @@ function spriteInk(sp) {
 }
 
 const UI = {
-  hudHeldObject: undefined,
+  hudHeldObject: undefined as undefined,
+  _hintTimer: null as ReturnType<typeof setTimeout> | null,
+  _returnToGameAfterHowto: false,
 
-  onGameStateChanged(full) {
+  openMenu(): void {
+    show("menu");
+    $("menu-main").classList.remove("hidden");
+    show("menu-logo");
+    for (const id of ["menu-settings", "menu-about"]) hide(id);
+    UI.updateChallengeBadge();
+  },
+
+  onGameStateChanged(full: boolean): void {
     if (!App.gs) return;
-    App.renderer.updateGameState(App.gs);
+    (App.renderer as MapRenderer).updateGameState(App.gs);
     UI.updateHud();
     UI.updateHand(true);
   },
 
-  updateHud() {
+  updateHud(): void {
     const gs = App.gs;
     if (!gs) return;
     GameStateHelper.prepare(gs);
     const active = gs.players[gs.playerTurn];
     const human = Flow.human();
     const activeColor = PLAYER_COLOR_CSS[active.index];
-    $("turn-hex").querySelector("polygon").setAttribute("fill", activeColor);
+    ($("turn-hex").querySelector("polygon") as SVGPolygonElement).setAttribute(
+      "fill",
+      activeColor,
+    );
 
     const line1 = $("hud-line1");
     const line2 = $("hud-line2");
@@ -1576,7 +1868,7 @@ const UI = {
     UI.updateHand(false);
   },
 
-  paintSprite(element, name, boxPx) {
+  paintSprite(element: HTMLElement, name: string, boxPx: number): void {
     const sp = TextureAtlasHelper.sprite(name, 0);
     if (!sp.image) return; // sheets not decoded yet: painted again after load
     const ink = spriteInk(sp);
@@ -1597,14 +1889,16 @@ const UI = {
     element.style.height = boxPx + "px";
   },
 
-  renderToolIcons() {
-    for (const el of document.querySelectorAll(".tool-icon[data-icon]")) {
+  renderToolIcons(): void {
+    for (const el of document.querySelectorAll<HTMLElement>(
+      ".tool-icon[data-icon]",
+    )) {
       const px = parseFloat(el.dataset.size || "46");
-      UI.paintSprite(el, el.dataset.icon, px);
+      UI.paintSprite(el, el.dataset.icon as string, px);
     }
   },
 
-  updateHand(force) {
+  updateHand(force?: boolean): void {
     const gs = App.gs;
     const hand = $("hand");
     if (!gs || gs.heldObject == null) {
@@ -1614,7 +1908,12 @@ const UI = {
     }
     const held = gs.heldObject;
     hand.classList.remove("hidden");
-    const key = held.k + ":" + (held.t || "") + ":" + (held.canAct ? 1 : 0);
+    const key =
+      held.k +
+      ":" +
+      (held.k === "unit" ? held.t : "") +
+      ":" +
+      (held.k === "unit" && held.canAct ? 1 : 0);
     if (!force && key === App.hudHeldObject) return;
     App.hudHeldObject = key;
     const name = TextureAtlasHelper.regionNameForContent(held);
@@ -1637,7 +1936,7 @@ const UI = {
       Content.strength(held) > 0 ? "block" : "none";
   },
 
-  showHint(text) {
+  showHint(text: string): void {
     const hint = $("hint");
     hint.textContent = text;
     hint.classList.remove("hidden");
@@ -1645,10 +1944,10 @@ const UI = {
     this._hintTimer = setTimeout(() => hint.classList.add("hidden"), 3200);
   },
 
-  showGameOver(humanLost, redraw) {
+  showGameOver(humanLost: boolean, redraw?: boolean): void {
     if (App.gameOverShown && !redraw) return;
     App.gameOverShown = true;
-    const gs = App.gs;
+    const gs = App.gs as GameState;
     const human = Flow.human();
     const humanWon =
       gs.winner != null && human != null && gs.winner === human.index;
@@ -1677,7 +1976,7 @@ const UI = {
     Flow.reportChallengeEnd(humanWon, winRound, false);
     const buttons = $("gameover-buttons");
     buttons.innerHTML = "";
-    const add = (label, cls, action) => {
+    const add = (label: string, cls: string, action: () => void): void => {
       const b = document.createElement("button");
       b.className = "big-btn " + cls;
       b.textContent = label;
@@ -1704,9 +2003,9 @@ const UI = {
     UI.updateHud();
   },
 
-  showDefeatedDialog() {
-    const gs = App.gs;
-    const round = Flow.human().roundOfDefeat || gs.round;
+  showDefeatedDialog(): void {
+    const gs = App.gs as GameState;
+    const round = (Flow.human() as GamePlayer).roundOfDefeat || gs.round;
     dialog(t("over.defeatTitle"), t("dlg.defeat.text", { round }), [
       {
         label: t("hud.spectating"),
@@ -1745,31 +2044,33 @@ const UI = {
     Store.remove("save");
   },
 
-  updateChallengeBadge() {
+  updateChallengeBadge(): void {
     const unseen = UI.unseenChallenges();
     const badge = $("challenge-badge");
     badge.textContent = String(unseen);
     badge.classList.toggle("visible", unseen > 0);
   },
 
-  unseenChallenges() {
-    const seen = Store.get("challengesSeen", {}) || {};
+  unseenChallenges(): number {
+    const seen = Store.get<Record<string, boolean>>("challengesSeen", {}) || {};
     let count = 0;
     for (const id of Chat.challenges.keys()) if (!seen[id]) count++;
     return count;
   },
 
-  markChallengesSeen() {
-    const seen = Store.get("challengesSeen", {}) || {};
+  markChallengesSeen(): void {
+    const seen = Store.get<Record<string, boolean>>("challengesSeen", {}) || {};
     for (const id of Chat.challenges.keys()) seen[id] = true;
     Store.set("challengesSeen", seen);
     UI.updateChallengeBadge();
   },
 
-  renderChallengeList() {
+  renderChallengeList(): void {
     const list = $("challenge-list");
     list.innerHTML = "";
-    const items = [...Chat.challenges.values()].filter((c) => c.meta);
+    const items = [...Chat.challenges.values()].filter(
+      (c): c is ChatChallenge & { meta: ChallengeMeta } => !!c.meta,
+    );
     items.sort((a, b) => (b.meta.created || 0) - (a.meta.created || 0));
     if (items.length === 0) {
       const p = document.createElement("p");
@@ -1779,7 +2080,7 @@ const UI = {
       return;
     }
     for (const c of items) {
-      const m = c.meta;
+      const m = c.meta as ChallengeMeta;
       const div = document.createElement("div");
       div.className = "challenge-item";
       const info = document.createElement("div");
@@ -1884,14 +2185,14 @@ const UI = {
   },
 };
 
-function mapSizeName(size) {
+function mapSizeName(size: MapSizeName): string {
   // unknown sizes fall through to the raw key rather than disappearing
   const key = "size." + size;
   const name = t(key);
   return name === key ? size : name;
 }
 
-function flowLeaveGame(overlay) {
+function flowLeaveGame(overlay: "setup" | "menu"): void {
   Store.remove("save");
   Store.remove("game");
   Flow.clearUndo();
@@ -1902,15 +2203,33 @@ function flowLeaveGame(overlay) {
 // ---------------------------------------------------------------------------
 // Input: pan / zoom / taps
 // ---------------------------------------------------------------------------
+interface PointerPos {
+  x: number;
+  y: number;
+}
+
+interface TapStart extends PointerPos {
+  time: number;
+  moved: boolean;
+  button: number;
+}
+
+interface PinchState {
+  dist: number;
+  cx: number;
+  cy: number;
+  zoom: number;
+}
+
 const Input = {
-  pointers: new Map(),
-  drag: null,
-  pinch: null,
-  tapStart: null,
-  longPressTimer: null,
+  pointers: new Map<number, PointerPos>(),
+  drag: null as { lastX: number; lastY: number } | null,
+  pinch: null as PinchState | null,
+  tapStart: null as TapStart | null,
+  longPressTimer: null as ReturnType<typeof setTimeout> | null,
   longPressFired: false,
 
-  init(canvas) {
+  init(canvas: HTMLCanvasElement): void {
     canvas.addEventListener("pointerdown", (e) => Input.pointerDown(e));
     canvas.addEventListener("pointermove", (e) => Input.pointerMove(e));
     canvas.addEventListener("pointerup", (e) => Input.pointerUp(e));
@@ -1956,7 +2275,7 @@ const Input = {
     });
   },
 
-  zoomAt(sx, sy, factor) {
+  zoomAt(sx: number, sy: number, factor: number): void {
     const cam = App.camera;
     const before = cam.screenToWorld(sx, sy);
     cam.zoom = Math.min(Math.max(cam.zoom * factor, 0.02), 6);
@@ -1965,8 +2284,8 @@ const Input = {
     cam.y += before.y - after.y;
   },
 
-  pointerDown(e) {
-    const canvas = e.target;
+  pointerDown(e: PointerEvent): void {
+    const canvas = e.target as HTMLCanvasElement;
     canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
     Input.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (Input.pointers.size === 1) {
@@ -1999,7 +2318,7 @@ const Input = {
     }
   },
 
-  pointerMove(e) {
+  pointerMove(e: PointerEvent): void {
     if (!Input.pointers.has(e.pointerId)) return;
     Input.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (Input.pointers.size === 2 && Input.pinch) {
@@ -2037,7 +2356,7 @@ const Input = {
     }
   },
 
-  pointerUp(e) {
+  pointerUp(e: PointerEvent): void {
     if (Input.longPressTimer) clearTimeout(Input.longPressTimer);
     Input.pointers.delete(e.pointerId);
     if (Input.pointers.size < 2) Input.pinch = null;
@@ -2059,7 +2378,7 @@ const Input = {
     Flow.onTap(world.x, world.y);
   },
 
-  pointerCancel(e) {
+  pointerCancel(e: PointerEvent): void {
     Input.pointers.delete(e.pointerId);
     if (Input.longPressTimer) clearTimeout(Input.longPressTimer);
     Input.tapStart = null;
@@ -2071,15 +2390,7 @@ const Input = {
 // ---------------------------------------------------------------------------
 // Menu wiring
 // ---------------------------------------------------------------------------
-UI.openMenu = function () {
-  show("menu");
-  $("menu-main").classList.remove("hidden");
-  show("menu-logo");
-  for (const id of ["menu-settings", "menu-about"]) hide(id);
-  UI.updateChallengeBadge();
-};
-
-function wireMenu() {
+function wireMenu(): void {
   $("btn-newgame").onclick = () => {
     hide("menu");
     Setup.setMode(false);
@@ -2116,7 +2427,7 @@ function wireMenu() {
     hide("setup");
     Flow.startFromSetup();
   };
-  for (const b of document.querySelectorAll("[data-back]")) {
+  for (const b of document.querySelectorAll<HTMLElement>("[data-back]")) {
     b.onclick = () => {
       if (UI._returnToGameAfterHowto) {
         UI._returnToGameAfterHowto = false;
@@ -2139,7 +2450,7 @@ function wireMenu() {
     "pref-warn-forgotten",
     "pref-auto-end",
   ]) {
-    $(id).addEventListener("change", () => Flow.prefsFromSettings());
+    $opt(id)?.addEventListener("change", () => Flow.prefsFromSettings());
   }
   $("btn-menu").onclick = () => {
     if (!App.gs) {
@@ -2208,17 +2519,17 @@ function wireMenu() {
 // ---------------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------------
-function resize() {
+function resize(): void {
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   const w = window.innerWidth;
   const h = window.innerHeight;
-  App.renderer.resize(w, h, dpr);
+  (App.renderer as MapRenderer).resize(w, h, dpr);
 }
 
 // Port of IngameScreen.centerMap + MapRenderer.placeCameraForFullMapView.
 // The camera zoom is only ever multiplied by the fitting factor (exactly like
 // the original); start from a neutral zoom for a deterministic framing.
-function layoutForMap(gs) {
+function layoutForMap(gs?: GameState | null): void {
   gs = gs || App.gs;
   if (!gs) return;
   const coords = gs.tiles.map((t) => t.pos);
@@ -2231,11 +2542,11 @@ function layoutForMap(gs) {
   App.camera.placeForFullMap(coords, left, bottomBar, right, topBar);
 }
 
-function frame(ts) {
+function frame(ts: number): void {
   if (!App.lastFrameTs) App.lastFrameTs = ts;
   const dt = Math.min((ts - App.lastFrameTs) / 1000, 0.1);
   App.lastFrameTs = ts;
-  if (App.gs) App.renderer.render(dt);
+  if (App.gs) (App.renderer as MapRenderer).render(dt);
   requestAnimationFrame(frame);
 }
 
@@ -2284,8 +2595,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Messengers that navigate the already-running app instead of restarting it
   // fire hashchange; treat it exactly like a fresh deep link.
   window.addEventListener("hashchange", () => {
-    const t = DeepLink.parse();
-    if (t) DeepLink.apply(t);
+    const target = DeepLink.parse();
+    if (target) DeepLink.apply(target);
   });
 
   requestAnimationFrame(frame);
