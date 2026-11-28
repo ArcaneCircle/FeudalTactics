@@ -1,4 +1,4 @@
-import { I18N, t } from "./i18n.js";
+import { I18N, t } from "./i18n";
 import {
   HexMapHelper,
   INTELLIGENCE,
@@ -14,15 +14,15 @@ import {
   HEXTILE_HEIGHT,
   javaRound,
   WIN_LANDMASS_PERCENTAGE,
-} from "./core.js";
-import { BotAi } from "./bot.js";
+} from "./core";
+import { BotAi } from "./bot";
 import {
   PLAYER_COLOR_CSS,
   TextureAtlasHelper,
   MapCamera,
   MapRenderer,
   GameStateConverter,
-} from "./render.js";
+} from "./render";
 import "./styles.css";
 
 const App = {

@@ -10,11 +10,62 @@ import {
   HexMapHelper,
   GameStateHelper,
   InputValidationHelper,
-} from "./core.js";
+} from "./core";
+import type { Content, HexCoords, GameState, Tile } from "./core";
 import sheet16 from "@assets/sheets/16x16.png";
 import sheet64x55 from "@assets/sheets/64x55.png";
 import sheet64x64 from "@assets/sheets/64x64.png";
 import sheet128x128 from "@assets/sheets/128x128.png";
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface DrawTile {
+  mapCoords: Point;
+  color: number | null;
+  darken: boolean;
+  [beach: string]: Point | number | null | boolean | undefined;
+}
+
+interface PlacedSprite {
+  name: string;
+  pos: Point;
+}
+
+interface ProtectionBadge {
+  x: number;
+  y: number;
+  level: number;
+  darken: boolean;
+}
+
+type Loop = Point[] & { inward: Point[] };
+
+interface RenderItems {
+  tiles: Map<string, DrawTile>;
+  protectionBadges: Map<number, ProtectionBadge>;
+  nonAnimatedContents: Map<string, PlacedSprite>;
+  darkenedNonAnimatedContents: Map<string, PlacedSprite>;
+  animatedContents: Map<string, PlacedSprite>;
+  darkenedAnimatedContents: Map<string, PlacedSprite>;
+  semitransparentGraveStones: Map<string, { pos: Point; darken: boolean }>;
+  semitransparentOakTrees: Point[];
+  semitransparentPalmTrees: Point[];
+  whiteLineLoops: Loop[];
+  redLineStartPoints: Point[];
+  redLineEndPoints: Point[];
+  darkenBeaches: boolean;
+}
+
+interface SpriteRegion {
+  image: HTMLImageElement;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
 const PLAYER_COLOR_PALETTE = [
   [0, 129, 0],
@@ -36,14 +87,20 @@ const BADGE_DARKENED_OPACITY = 0.65;
 const LINE_EXTENSION = 0.14;
 const TILE_CONTENT_OFFSET_Y = HEXTILE_HEIGHT * -0.075;
 
-const SHEETS = {
+const SHEETS: Record<
+  string,
+  { url: string; cellWidth: number; cellHeight: number }
+> = {
   "64x55": { url: sheet64x55, cellWidth: 64, cellHeight: 55 },
   "64x64": { url: sheet64x64, cellWidth: 64, cellHeight: 64 },
   "128x128": { url: sheet128x128, cellWidth: 128, cellHeight: 128 },
   "16x16": { url: sheet16, cellWidth: 16, cellHeight: 16 },
 };
 
-const SPRITES = {
+const SPRITES: Record<
+  string,
+  { sheet: string; index: number; frames: number }
+> = {
   peasant: { sheet: "64x55", index: 0, frames: 2 },
   spearman: { sheet: "64x55", index: 2, frames: 2 },
   knight: { sheet: "64x55", index: 4, frames: 2 },
@@ -68,15 +125,23 @@ const SPRITES = {
   undo_icon: { sheet: "64x64", index: 6, frames: 1 },
 };
 
-const TextureAtlasHelper = {
-  images: {}, // sheet name -> loaded HTMLImageElement
+/** getContext returns null only for a wrong context type or a canvas with no
+ *  document; neither can happen for these canvases. */
+function ctx2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+  const c = canvas.getContext("2d");
+  if (!c) throw new Error("2d context unavailable");
+  return c;
+}
 
-  load() {
+const TextureAtlasHelper = {
+  images: {} as Record<string, HTMLImageElement>,
+
+  load(): Promise<unknown> {
     const names = Object.keys(SHEETS);
     return Promise.all(
       names.map(
         (name) =>
-          new Promise((resolve, reject) => {
+          new Promise<void>((resolve, reject) => {
             const img = new Image();
             img.onload = () => {
               TextureAtlasHelper.images[name] = img;
@@ -94,7 +159,7 @@ const TextureAtlasHelper = {
     return Object.keys(SHEETS).every((n) => this.images[n] != null);
   },
 
-  regionNameForContent(content) {
+  regionNameForContent(content: Content): string {
     switch (content.k) {
       case "unit":
         return {
@@ -113,16 +178,18 @@ const TextureAtlasHelper = {
         return "tower";
       case "gravestone":
         return "gravestone";
-      default:
-        throw new Error("unknown content " + content.k);
+      default: {
+        const unknown: never = content;
+        throw new Error("unknown content " + JSON.stringify(unknown));
+      }
     }
   },
 
-  frameCount(name) {
+  frameCount(name: string): number {
     return SPRITES[name].frames;
   },
 
-  sprite(name, frame = 0) {
+  sprite(name: string, frame = 0): SpriteRegion {
     const def = SPRITES[name];
     if (!def) throw new Error("unknown sprite " + name);
     const sheet = SHEETS[def.sheet];
@@ -141,6 +208,12 @@ const TextureAtlasHelper = {
 // Camera
 // ---------------------------------------------------------------------------
 class MapCamera {
+  x: number;
+  y: number;
+  zoom: number;
+  vw: number;
+  vh: number;
+
   constructor() {
     this.x = 0;
     this.y = 0;
@@ -148,30 +221,30 @@ class MapCamera {
     this.vw = 800; // viewport width in css px
     this.vh = 600;
   }
-  setViewport(w, h) {
+  setViewport(w: number, h: number): void {
     this.vw = w;
     this.vh = h;
   }
   // world -> screen
-  worldToScreen(wx, wy) {
+  worldToScreen(wx: number, wy: number): Point {
     return {
       x: (wx - this.x) / this.zoom + this.vw / 2,
       y: this.vh / 2 - (wy - this.y) / this.zoom,
     };
   }
-  screenToWorld(sx, sy) {
+  screenToWorld(sx: number, sy: number): Point {
     return {
       x: (sx - this.vw / 2) * this.zoom + this.x,
       y: (this.vh / 2 - sy) * this.zoom + this.y,
     };
   }
   placeForFullMap(
-    coords,
-    marginLeftPx,
-    marginBottomPx,
-    marginRightPx,
-    marginTopPx,
-  ) {
+    coords: HexCoords[],
+    marginLeftPx: number,
+    marginBottomPx: number,
+    marginRightPx: number,
+    marginTopPx: number,
+  ): void {
     const dims = HexMapHelper.getMapDimensionsInWorldCoords(coords);
     const useW = Math.max(1, this.vw - marginLeftPx - marginRightPx);
     const useH = Math.max(1, this.vh - marginBottomPx - marginTopPx);
@@ -193,9 +266,18 @@ class MapCamera {
 // Renderer
 // ---------------------------------------------------------------------------
 class MapRenderer {
-  constructor(canvas, camera) {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  camera: MapCamera;
+  items: RenderItems | null;
+  stateTime: number;
+  imageCache: Map<string, HTMLCanvasElement>;
+  patternCanvas: HTMLCanvasElement | null;
+  dpr: number;
+
+  constructor(canvas: HTMLCanvasElement, camera: MapCamera) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext("2d");
+    this.ctx = ctx2d(canvas);
     this.camera = camera;
     this.items = null;
     this.stateTime = 0;
@@ -205,11 +287,11 @@ class MapRenderer {
     this._setNearest();
   }
 
-  _setNearest() {
+  _setNearest(): void {
     this.ctx.imageSmoothingEnabled = false;
   }
 
-  syncCanvasSize(w, h) {
+  syncCanvasSize(w: number, h: number): void {
     const bw = Math.round(w);
     const bh = Math.round(h);
     if (this.canvas.width !== bw || this.canvas.height !== bh) {
@@ -221,11 +303,11 @@ class MapRenderer {
     }
   }
 
-  updateGameState(gs) {
+  updateGameState(gs: GameState): void {
     this.items = GameStateConverter.convertGameState(gs);
   }
 
-  resize(w, h, dpr) {
+  resize(w: number, h: number, dpr: number): void {
     this.dpr = dpr;
     this.syncCanvasSize(w * dpr, h * dpr);
     this.canvas.style.width = w + "px";
@@ -234,7 +316,14 @@ class MapRenderer {
   }
 
   // ---- image helpers ----
-  _tintedRegion(name, frame, colorKey, darken, alpha, tintAlpha) {
+  _tintedRegion(
+    name: string,
+    frame: number,
+    colorKey: number | null,
+    darken: boolean | null,
+    alpha: number | null,
+    tintAlpha?: number | null,
+  ): HTMLCanvasElement {
     // Returns an offscreen canvas with the region pre-tinted, so the hot draw
     // loop stays cheap. colorKey multiplies with a player color like the
     // original SpriteBatch.setColor() tinting of the black & white tile.
@@ -256,7 +345,7 @@ class MapRenderer {
     c = document.createElement("canvas");
     c.width = sp.w;
     c.height = sp.h;
-    const cx = c.getContext("2d");
+    const cx = ctx2d(c);
     cx.drawImage(sp.image, sp.x, sp.y, sp.w, sp.h, 0, 0, sp.w, sp.h);
     if (colorKey != null) {
       // The original tints the black & white tile with SpriteBatch.setColor(),
@@ -282,7 +371,7 @@ class MapRenderer {
         const tint = document.createElement("canvas");
         tint.width = c.width;
         tint.height = c.height;
-        const tx = tint.getContext("2d");
+        const tx = ctx2d(tint);
         tx.drawImage(sp.image, sp.x, sp.y, sp.w, sp.h, 0, 0, sp.w, sp.h);
         tx.globalCompositeOperation = "multiply";
         tx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
@@ -307,29 +396,40 @@ class MapRenderer {
     return c;
   }
 
-  _flipped(image, flipH, flipV) {
+  _flipped(
+    image: HTMLImageElement,
+    flipH: boolean,
+    flipV: boolean,
+  ): HTMLCanvasElement | HTMLImageElement {
     if (!flipH && !flipV) return image;
     const key = "_flip" + (flipH ? "h" : "") + (flipV ? "v" : "");
-    if (image[key]) return image[key];
+    const cache = image as HTMLImageElement & Record<string, HTMLCanvasElement>;
+    if (cache[key]) return cache[key];
     const c = document.createElement("canvas");
     c.width = image.width;
     c.height = image.height;
-    const cx = c.getContext("2d");
+    const cx = ctx2d(c);
     cx.translate(flipH ? c.width : 0, flipV ? c.height : 0);
     cx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
     cx.drawImage(image, 0, 0);
-    image[key] = c;
+    cache[key] = c;
     return c;
   }
 
   // draw a sprite frame in world coords: bottom-left (wx, wy), world size (w, h)
-  _drawWorld(img, wx, wy, w, h) {
+  _drawWorld(
+    img: CanvasImageSource,
+    wx: number,
+    wy: number,
+    w: number,
+    h: number,
+  ): void {
     const topLeft = this.camera.worldToScreen(wx, wy + h);
     const scale = 1 / this.camera.zoom;
     this.ctx.drawImage(img, topLeft.x, topLeft.y, w * scale, h * scale);
   }
 
-  render(dt) {
+  render(dt: number): void {
     this.stateTime += dt;
     const ctx = this.ctx;
     const cam = this.camera;
@@ -371,7 +471,7 @@ class MapRenderer {
     this._drawLines(items);
 
     // tile contents
-    const drawAnimated = (map, darken) => {
+    const drawAnimated = (map: Map<string, PlacedSprite>, darken: boolean) => {
       for (const a of map.values()) {
         const frames = TextureAtlasHelper.frameCount(a.name);
         this._drawContentSprite(a.name, frameIdx % frames, a.pos, darken);
@@ -386,8 +486,8 @@ class MapRenderer {
 
     // semitransparent indicators (blinking, first animation frame)
     if (frameIdx === 0) {
-      for (const [pos, darken] of items.semitransparentGraveStones) {
-        this._semiContent("gravestone", pos, darken ? 0.35 : 0.6);
+      for (const grave of items.semitransparentGraveStones.values()) {
+        this._semiContent("gravestone", grave.pos, grave.darken ? 0.35 : 0.6);
       }
       for (const pos of items.semitransparentOakTrees)
         this._semiContent("tree", pos, 0.35);
@@ -400,7 +500,7 @@ class MapRenderer {
     ctx.restore();
   }
 
-  _drawProtectionBadges(badges) {
+  _drawProtectionBadges(badges: Map<number, ProtectionBadge>): void {
     for (const badge of badges.values()) {
       const alpha = badge.darken ? BADGE_DARKENED_OPACITY : 1;
       const digit = "digit" + Math.max(1, Math.min(4, badge.level));
@@ -427,7 +527,12 @@ class MapRenderer {
     }
   }
 
-  _drawContentSprite(name, frame, pos, darken) {
+  _drawContentSprite(
+    name: string,
+    frame: number,
+    pos: Point,
+    darken: boolean,
+  ): void {
     const img = darken
       ? this._tintedRegion(name, frame, null, true, null)
       : this._tintedRegion(name, frame, null, null, null);
@@ -447,7 +552,7 @@ class MapRenderer {
     );
   }
 
-  _semiContent(name, pos, alpha) {
+  _semiContent(name: string, pos: Point, alpha: number): void {
     const img = this._tintedRegion(name, 0, null, true, alpha);
     const p = this.camera.worldToScreen(pos.x, pos.y + HEXTILE_HEIGHT);
     const scale = 1 / this.camera.zoom;
@@ -460,7 +565,7 @@ class MapRenderer {
     );
   }
 
-  _drawDeepWater(frameIdx) {
+  _drawDeepWater(frameIdx: number): void {
     const ctx = this.ctx;
     const cam = this.camera;
     const img = this._tintedRegion(
@@ -502,7 +607,11 @@ class MapRenderer {
 
   // Multiplies the region's RGB by a tint, exactly like SpriteBatch.setColor():
   // the sprite's own brightness survives and the alpha channel is left untouched.
-  _rgbTintedRegion(name, frame, rgb) {
+  _rgbTintedRegion(
+    name: string,
+    frame: number,
+    rgb: number[],
+  ): HTMLCanvasElement {
     const key = "rgbtint|" + name + "|" + frame + "|" + rgb;
     let c = this.imageCache.get(key);
     if (c) return c;
@@ -510,7 +619,7 @@ class MapRenderer {
     c = document.createElement("canvas");
     c.width = sp.w;
     c.height = sp.h;
-    const cx = c.getContext("2d", { willReadFrequently: true });
+    const cx = ctx2d(c);
     cx.drawImage(sp.image, sp.x, sp.y, sp.w, sp.h, 0, 0, sp.w, sp.h);
     const img = cx.getImageData(0, 0, c.width, c.height);
     const d = img.data;
@@ -524,7 +633,7 @@ class MapRenderer {
     return c;
   }
 
-  _drawBeaches(items, frameIdx) {
+  _drawBeaches(items: RenderItems, frameIdx: number): void {
     const ctx = this.ctx;
     const cam = this.camera;
     const scale = 1 / cam.zoom;
@@ -537,11 +646,19 @@ class MapRenderer {
       ? this._rgbTintedRegion("beach_sand", frameIdx % 2, [128, 128, 128])
       : this._tintedRegion("beach_sand", frameIdx % 2, null, null, null);
 
-    const drawRegion = (img, wx, wy, w, h, flipH, flipV) => {
-      const f = this._flipped(img, flipH, flipV);
+    const drawRegion = (
+      img: CanvasImageSource,
+      wx: number,
+      wy: number,
+      w: number,
+      h: number,
+      flipH: boolean,
+      flipV: boolean,
+    ) => {
+      const f = this._flipped(img as HTMLImageElement, flipH, flipV);
       const p = cam.worldToScreen(wx, wy + h);
       const dpr = this.dpr;
-      const snap = (v) => Math.round(v * dpr) / dpr;
+      const snap = (v: number) => Math.round(v * dpr) / dpr;
       const x0 = snap(p.x);
       const y0 = snap(p.y);
       const x1 = snap(p.x + w * scale);
@@ -556,7 +673,7 @@ class MapRenderer {
     };
 
     // Cyan glow in the water, then the sand strips on top of it.
-    const drawCoast = (img, sizeFactor) => {
+    const drawCoast = (img: CanvasImageSource, sizeFactor: number) => {
       const w = HEXTILE_WIDTH * sizeFactor;
       const h = HEXTILE_HEIGHT * sizeFactor;
       for (const tile of items.tiles.values()) {
@@ -578,7 +695,12 @@ class MapRenderer {
   // The original draws these with ShapeRenderer.rectLine(): a filled quad of
   // constant width with square ends. Stroking a path instead gives bulging round
   // caps and mitre spikes where two edges of a hexagon meet, so draw quads.
-  _rectLine(ctx, a, b, halfWidth) {
+  _rectLine(
+    ctx: CanvasRenderingContext2D,
+    a: Point,
+    b: Point,
+    halfWidth: number,
+  ): void {
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const len = Math.hypot(dx, dy);
@@ -594,7 +716,7 @@ class MapRenderer {
     ctx.fill();
   }
 
-  _drawLines(items) {
+  _drawLines(items: RenderItems): void {
     const ctx = this.ctx;
     const scale = 1 / this.camera.zoom;
     // Upstream draws each border side with ShapeRenderer.rectLine(width = 0.6F):
@@ -622,7 +744,11 @@ class MapRenderer {
     }
   }
 
-  _strokeLoop(ctx, loop, halfWidth) {
+  _strokeLoop(
+    ctx: CanvasRenderingContext2D,
+    loop: Point[],
+    halfWidth: number,
+  ): void {
     const n = loop.length;
     if (n < 3) return;
     const prevJoin = ctx.lineJoin;
@@ -647,7 +773,7 @@ class MapRenderer {
     ctx.strokeStyle = prevStroke;
   }
 
-  _edgeNormal(a, b, sgn) {
+  _edgeNormal(a: Point, b: Point, sgn: number): Point {
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const len = Math.hypot(dx, dy) || 1;
@@ -660,7 +786,7 @@ class MapRenderer {
 // GameStateConverter port
 // ---------------------------------------------------------------------------
 const GameStateConverter = {
-  mapCoords(hexCoords) {
+  mapCoords(hexCoords: HexCoords): Point {
     return {
       x: 0.75 * HEXTILE_WIDTH * hexCoords.x,
       y:
@@ -670,8 +796,8 @@ const GameStateConverter = {
     };
   },
 
-  convertGameState(gs) {
-    const result = {
+  convertGameState(gs: GameState): RenderItems {
+    const result: RenderItems = {
       tiles: new Map(),
       protectionBadges: new Map(),
       nonAnimatedContents: new Map(),
@@ -699,7 +825,7 @@ const GameStateConverter = {
     for (const tile of gs.tiles) {
       const mapCoords = GameStateConverter.mapCoords(tile.pos);
       const color = tile.player;
-      const drawTile = { mapCoords, color, darken: false };
+      const drawTile: DrawTile = { mapCoords, color, darken: false };
       // beaches
       const neighbors = HexMapHelper.getNeighborTiles(gs, tile);
       const names = [
@@ -775,7 +901,10 @@ const GameStateConverter = {
           ).set(key, { name, pos });
         }
         if (GameStateConverter.isUnitAboutToDie(gs, tile, content)) {
-          result.semitransparentGraveStones.set(HexMapHelper.key(pos), darken);
+          result.semitransparentGraveStones.set(HexMapHelper.key(pos), {
+            pos,
+            darken,
+          });
         }
       }
       // tree spread indicators
@@ -805,7 +934,7 @@ const GameStateConverter = {
     return result;
   },
 
-  shouldAnimate(gs, tile, content) {
+  shouldAnimate(gs: GameState, tile: Tile, content: Content): boolean {
     if (tile.kingdom == null) return false;
     const kingdom = gs.kingdomById.get(tile.kingdom);
     if (kingdom == null || kingdom.player !== gs.players[gs.playerTurn].index)
@@ -815,7 +944,12 @@ const GameStateConverter = {
     return false;
   },
 
-  shouldDarkenContent(gs, tile, drawTile, content) {
+  shouldDarkenContent(
+    gs: GameState,
+    tile: Tile,
+    drawTile: DrawTile,
+    content: Content | null,
+  ): boolean {
     return (
       drawTile.darken ||
       (tile.player === gs.players[gs.playerTurn].index &&
@@ -826,8 +960,8 @@ const GameStateConverter = {
     );
   },
 
-  isUnitAboutToDie(gs, tile, content) {
-    const player = gs.players[tile.player];
+  isUnitAboutToDie(gs: GameState, tile: Tile, content: Content): boolean {
+    const player = gs.players[tile.player as number];
     if (player.type !== "HUMAN" || tile.kingdom == null) return false;
     const kingdom = gs.kingdomById.get(tile.kingdom);
     if (!kingdom) return false;
@@ -837,7 +971,13 @@ const GameStateConverter = {
     return !sustained && content.k === "unit";
   },
 
-  createProtectionIndicators(gs, tile, result, mapCoords, drawTile) {
+  createProtectionIndicators(
+    gs: GameState,
+    tile: Tile,
+    result: RenderItems,
+    mapCoords: Point,
+    drawTile: DrawTile,
+  ): void {
     const should =
       gs.heldObject != null ||
       (gs.activeKingdom != null && tile.kingdom === gs.activeKingdom);
@@ -854,7 +994,7 @@ const GameStateConverter = {
     });
   },
 
-  hexCornerRing(mc) {
+  hexCornerRing(mc: Point): Point[] {
     const R = HEX_OUTER_RADIUS;
     const out = [];
     for (let k = 0; k < 6; k++) {
@@ -864,17 +1004,20 @@ const GameStateConverter = {
     return out;
   },
 
-  createWhiteLoops(gs) {
+  createWhiteLoops(gs: GameState): Loop[] {
     const kingdomTiles = gs.tiles.filter(
       (t) => t.kingdom != null && t.kingdom === gs.activeKingdom,
     );
     // Quantise so a corner shared by two tiles (computed from each tile's own
     // centre, so it can differ in the last ulp) maps to the same key.
     const QUANT = 1e-3;
-    const keyOf = (p) =>
+    const keyOf = (p: Point) =>
       `${Math.round(p.x / QUANT)}:${Math.round(p.y / QUANT)}`;
-    const points = new Map();
-    const outgoing = new Map();
+    const points = new Map<string, Point>();
+    const outgoing = new Map<
+      string,
+      { to: string; nx: number; ny: number }[]
+    >();
     for (const tile of kingdomTiles) {
       const mc = GameStateConverter.mapCoords(tile.pos);
       const ring = GameStateConverter.hexCornerRing(mc);
@@ -921,12 +1064,16 @@ const GameStateConverter = {
         const kb = ringKeys[(c + 1) % 6];
         points.set(ka, a);
         points.set(kb, b);
-        if (!outgoing.has(ka)) outgoing.set(ka, []);
-        outgoing.get(ka).push({ to: kb, nx, ny });
+        const edges = outgoing.get(ka);
+        if (edges) edges.push({ to: kb, nx, ny });
+        else outgoing.set(ka, [{ to: kb, nx, ny }]);
       }
     }
-    const loops = [];
-    const remaining = new Map();
+    const loops: Loop[] = [];
+    const remaining = new Map<
+      string,
+      { to: string; nx: number; ny: number }[]
+    >();
     for (const [k, list] of outgoing) remaining.set(k, list.slice());
     let totalEdges = 0;
     for (const list of outgoing.values()) totalEdges += list.length;
@@ -941,28 +1088,34 @@ const GameStateConverter = {
         }
       }
       if (startKey == null) break;
-      const pts = [];
-      const normals = [];
+      const pts: Point[] = [];
+      const normals: Point[] = [];
       let k = startKey;
       while (k != null) {
         const list = remaining.get(k);
         if (!list || list.length === 0) break;
-        const edge = list.shift();
+        const edge = list.shift() as { to: string; nx: number; ny: number };
         consumed++;
-        pts.push(points.get(k));
+        pts.push(points.get(k) as Point);
         normals.push({ x: edge.nx, y: edge.ny });
         k = edge.to;
         if (k === startKey) break;
       }
       if (pts.length >= 3) {
-        pts.inward = normals;
-        loops.push(pts);
+        (pts as Loop).inward = normals;
+        loops.push(pts as Loop);
       }
     }
     return loops;
   },
 
-  createRedLines(gs, tile, mapCoords, starts, ends) {
+  createRedLines(
+    gs: GameState,
+    tile: Tile,
+    mapCoords: Point,
+    starts: Point[],
+    ends: Point[],
+  ): void {
     const neighbors = HexMapHelper.getNeighborTiles(gs, tile);
     const activePlayerIndex = gs.players[gs.playerTurn].index;
     for (let i = 0; i < 6; i++) {
@@ -990,7 +1143,7 @@ const GameStateConverter = {
     }
   },
 
-  neighborLine(mc, index) {
+  neighborLine(mc: Point, index: number): { start: Point; end: Point } {
     const W = HEXTILE_WIDTH;
     const H = HEXTILE_HEIGHT;
     const E = LINE_EXTENSION;

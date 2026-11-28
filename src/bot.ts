@@ -2,7 +2,6 @@
 // Direct port of de.sesu8642.feudaltactics.lib.ingame.botai.BotAi (GPL-3.0-or-later)
 // from https://github.com/Sesu8642/FeudalTactics
 
-import { t } from "./i18n.js";
 import {
   Random,
   HexMapHelper,

@@ -1,181 +1,189 @@
+export type Lang = "en" | "de" | "fr" | "it" | "es" | "pt";
+
+const en = {
+  "menu.tagline": "Medieval strategy. Conquer the island.",
+  "menu.newGame": "New Game",
+  "menu.daily": "Challenge of the Day",
+  "menu.challenges": "Challenges",
+  "menu.settings": "Settings",
+  "menu.about": "About",
+  "ui.back": "Back",
+  "ui.you": "You",
+  "ui.cancel": "Cancel",
+  "ui.play": "Play",
+  "ui.expired": "Expired",
+
+  "settings.showEnemyTurns": "Show enemy turns",
+  "settings.enemySpeed": "Enemy turn speed",
+  "settings.warnForgotten": "Warn about forgotten kingdoms",
+  "settings.autoEnd": "Auto-end turn when all units have acted",
+
+  "about.p1":
+    "A port of <b>Feudal Tactics</b>, the medieval strategy game by Sesu8642 inspired by Sean O'Connor's <i>Slay</i>. The rules, map generation and enemy AI come from the original GPL-3.0-or-later Java source, reimplemented to run in a browser.",
+  "about.p2":
+    "This port adds enhanced graphics and extra features: a list of challenges shared in the chat and a daily challenge.",
+  "about.p3":
+    "Runs fully offline inside a webxdc mini app. No tracking, no network access, no ads. Your games are saved locally in this chat's app storage.",
+  "about.p4":
+    "<b>Challenges:</b> inside a messenger you can share a map to the chat and compare results with everyone who plays it.",
+
+  "hud.menu": "Menu",
+  "hud.undo": "Undo (Backspace)",
+  "hud.buyPeasant": "Buy peasant (right click / 1)",
+  "hud.buyTower": "Buy tower (middle click / 2)",
+  "hud.endTurn": "End turn",
+  "hud.spectating": "Spectating",
+  "hud.victory": "Victory",
+  "hud.defeat": "Defeat",
+  "hud.gameOver": "Game over",
+  "hud.enemyTurn": "Enemy turn",
+  "hud.enemy": "Enemy",
+  "hud.yourTurn": "Your turn",
+  "hud.round": "Round {round}",
+  "hud.roundEnemy": "Round {round} · {who}",
+  "hud.roundTurn": "Round {round} · {turn}",
+  "hud.savings": "Savings: {savings} ({balance})",
+  "hud.selectKingdom": "Select a kingdom.",
+  "hud.allMovesDone": "All moves done — press ➜ to end your turn.",
+  "setup.color": "Your color",
+  "setup.difficulty": "Enemy difficulty",
+  "setup.mapsize": "Map size",
+  "setup.density": "Map density",
+  "setup.enemies": "Enemies",
+  "setup.seed": "Seed",
+  "setup.start": "Start game",
+  "setup.startChallenge": "Start challenge",
+  "setup.randomSeed": "Generate a random seed",
+  "setup.player": "Player {n}",
+  "setup.dailyNote":
+    "Challenge of the day — one map for everyone today. You may pick the <strong>difficulty</strong>; it is shown with your result. Press <strong>Start challenge</strong> to play it.",
+  "setup.pastDailyNote":
+    "Challenge of the day ({date}) — a past day, still the same map for everyone. You may pick the <strong>difficulty</strong>; it is shown with your result. Press <strong>Start challenge</strong> to play it.",
+  "setup.sharedNote":
+    "Shared challenge — these are the settings from the chat. Press <strong>Start challenge</strong> to play the identical map; your result goes back to the chat.",
+
+  "diff.LEVEL_1": "Easy",
+  "diff.LEVEL_2": "Medium",
+  "diff.LEVEL_3": "Hard",
+  "diff.LEVEL_4": "Very hard",
+  "size.SMALL": "Small",
+  "size.MEDIUM": "Medium",
+  "size.LARGE": "Large",
+  "size.XLARGE": "Huge",
+  "size.XXLARGE": "Gigantic",
+  "density.LOOSE": "Spread-out",
+  "density.MEDIUM": "Moderate",
+  "density.DENSE": "Compact",
+
+  "mode.label": "{modeLower} mode",
+  "mode.suffix": "in {modeLower} mode",
+
+  "chat.sharedChallenge":
+    "{name} shared a challenge • difficulty {difficultyLower}, size {sizeLower}, {players} players, seed {seed}",
+  "chat.sharedDaily": "{name} shared the challenge of the day ({date})",
+  "chat.mapDetails":
+    "difficulty {difficultyLower}, size {sizeLower}, {players} players, seed {seed}",
+  "chat.resultBeat": "{name} beat a challenge in round {round} • {map}",
+  "chat.resultLost": "{name} lost a challenge in round {round} • {map}",
+  "chat.resultGaveUp": "{name} gave up a challenge • {map}",
+  "chat.resultBeatShort": "{name} beat a challenge in round {round}",
+  "chat.resultLostShort": "{name} lost a challenge in round {round}",
+  "chat.resultGaveUpShort": "{name} gave up a challenge",
+  "chat.resultBeatDaily":
+    "{name} beat the challenge of the day ({date}) {modeSuffix}",
+  "chat.resultLostDaily":
+    "{name} lost the challenge of the day ({date}) {modeSuffix}",
+  "chat.resultGaveUpDaily":
+    "{name} gave up the challenge of the day ({date}) {modeSuffix}",
+
+  "toast.chatUnavailable":
+    "Chat integration is only available inside a webxdc messenger.",
+  "toast.sendFailed": "Could not send update.",
+  "toast.colorNotOccupied":
+    "Your color must be one of the occupied starting positions.",
+  "toast.notEnoughPeasant": "Not enough money for a peasant.",
+  "toast.notEnoughTower": "Not enough money for a tower.",
+  "toast.nothingToUndo": "Nothing to undo.",
+  "toast.placeFirst": "Place your object on the map first.",
+  "toast.noShareable": "This game has no shareable settings.",
+  "toast.challengeShared": "Challenge shared to the chat!",
+
+  "dlg.endTurn.title": "End turn?",
+  "dlg.endTurn.text":
+    "You might have forgotten to do your moves for a kingdom.\n\nAre you sure you want to end your turn?",
+  "dlg.endTurn.yes": "Yes, end turn",
+  "dlg.endTurn.keep": "Keep playing",
+  "dlg.menu.share": "Share challenge to chat",
+  "dlg.menu.resign": "Resign (back to menu)",
+  "dlg.menu.close": "Close menu",
+  "dlg.resign.title": "Resign?",
+  "dlg.resign.text": "Your progress will be lost. Are you sure?",
+  "dlg.resign.confirm": "Resign",
+  "dlg.defeat.text":
+    "All your kingdoms were conquered by the enemy in round {round}.",
+
+  "over.victoryTitle": "VICTORY!",
+  "over.defeatTitle": "DEFEAT!",
+  "over.allDefeated": "You defeated all your enemies in round {round}.",
+  "over.surrendered": "Your enemies surrendered in round {round}.",
+  "over.wonRound": "You won in round {round}.",
+  "over.enemyMajority":
+    "Your enemy conquered a majority of the territory in round {round}.",
+  "over.allConquered": "All your kingdoms were conquered in round {round}.",
+  "over.shareMap": "Share this map",
+  "over.newGame": "New game",
+  "over.mainMenu": "Main menu",
+  "list.intro":
+    "Maps shared in this chat. Play the exact same island and settings. Your best result is sent back to the chat.",
+  "list.empty":
+    "No challenges yet. Start a game and use the menu button during the game to share it to the chat!",
+  "list.unavailable":
+    "Chat integration is not available here. Challenges appear when this app is used in Delta Chat or another webxdc messenger.",
+  "list.yourBestWin": "Your best: victory in round {round}",
+  "list.yourBestLoss": "Your best: defeat in round {round}",
+  "list.youGaveUp": "You gave up",
+  "list.cardDaily": "Challenge of the day · {date}",
+  "list.cardPlayers": "{players} players · {difficulty}",
+  "list.cardDailyMeta": "{players} players · {size} · {modeLabel}",
+  "list.cardMeta": "{size} · seed {seed} · by {creator}",
+  "board.won": "won · round {round}",
+  "board.lost": "lost · round {round}",
+  "board.gaveUp": "gave up",
+
+  "howto.title": "How to Play",
+  "howto.p1":
+    "Each tile is colored to show which player owns it. Two or more connected tiles of the same color form a <b>kingdom</b>. Conquer the whole island to win: the game ends when one player owns 80% of all kingdom tiles.",
+  "howto.p2":
+    "<b>Select a kingdom</b> by tapping one of your tiles (white outline). Its finances are shown in the top left: <i>Savings (+income)</i>. Each kingdom earns one coin per tile that has no tree on it. Units cost salary every turn.",
+  "howto.p3":
+    "<b>Units &amp; towers:</b> buy a peasant for 10 coins, place it on one of your own tiles or on an enemy tile adjacent to your kingdom. Place a peasant on another unit to combine them into a stronger unit. Only knights and barons can destroy towers.",
+  "howto.unit": "Unit",
+  "howto.strength": "Strength",
+  "howto.salary": "Salary",
+  "unit.PEASANT": "Peasant",
+  "unit.SPEARMAN": "Spearman",
+  "unit.KNIGHT": "Knight",
+  "unit.BARON": "Baron",
+  "howto.p5":
+    "<b>Protection:</b> units, capitals and towers protect their tile and all adjacent tiles; a digit and a shield in the corner of a tile show its protection level. You need a <i>stronger</i> unit than the protection to conquer.",
+  "howto.p6":
+    "<b>Capitals:</b> if a capital is destroyed (or a tile is cut off), the kingdom's savings are lost and a new capital is placed. If a kingdom is split, only the part with the capital keeps the money.",
+  "howto.p7":
+    "<b>Trees</b> block income. Palm trees grow on coast and spread every round; pine trees spread when two are adjacent. Place a unit on a tree to chop it (the unit cannot act afterwards). <b>Gravestones</b> appear when units can't be paid and turn into trees.",
+  "howto.p8":
+    "<b>Controls:</b> tap a tile to select a kingdom, tap a unit to pick it up and tap a target to place/conquer/combine. Double-tap an empty tile of the selected kingdom to buy and place a peasant at once. Buy buttons are at the bottom (right-click = peasant, middle-click = tower, long press also buys a tower). Undo works within your turn and the game is saved automatically.",
+  "howto.p9":
+    "<b>Challenges:</b> in a messenger you can share the current map to the chat. Everyone who plays it gets the same island and posts their result, so you can compare who won in the fewest rounds.",
+};
+
+/** Every translation key, derived from the English table: a key added there must
+ *  exist in every language, and a typo at a call site is a compile error. */
+export type TranslationKey = keyof typeof en;
+type Dict = Record<TranslationKey, string>;
+
 export const I18N = (() => {
-  const DICTS = {
-    en: {
-      "menu.tagline": "Medieval strategy. Conquer the island.",
-      "menu.newGame": "New Game",
-      "menu.daily": "Challenge of the Day",
-      "menu.challenges": "Challenges",
-      "menu.settings": "Settings",
-      "menu.about": "About",
-      "ui.back": "Back",
-      "ui.you": "You",
-      "ui.cancel": "Cancel",
-      "ui.play": "Play",
-      "ui.expired": "Expired",
-
-      "settings.showEnemyTurns": "Show enemy turns",
-      "settings.enemySpeed": "Enemy turn speed",
-      "settings.warnForgotten": "Warn about forgotten kingdoms",
-      "settings.autoEnd": "Auto-end turn when all units have acted",
-
-      "about.p1":
-        "A port of <b>Feudal Tactics</b>, the medieval strategy game by Sesu8642 inspired by Sean O'Connor's <i>Slay</i>. The rules, map generation and enemy AI come from the original GPL-3.0-or-later Java source, reimplemented to run in a browser.",
-      "about.p2":
-        "This port adds enhanced graphics and extra features: a list of challenges shared in the chat and a daily challenge.",
-      "about.p3":
-        "Runs fully offline inside a webxdc mini app. No tracking, no network access, no ads. Your games are saved locally in this chat's app storage.",
-      "about.p4":
-        "<b>Challenges:</b> inside a messenger you can share a map to the chat and compare results with everyone who plays it.",
-
-      "hud.menu": "Menu",
-      "hud.undo": "Undo (Backspace)",
-      "hud.buyPeasant": "Buy peasant (right click / 1)",
-      "hud.buyTower": "Buy tower (middle click / 2)",
-      "hud.endTurn": "End turn",
-      "hud.spectating": "Spectating",
-      "hud.victory": "Victory",
-      "hud.defeat": "Defeat",
-      "hud.gameOver": "Game over",
-      "hud.enemyTurn": "Enemy turn",
-      "hud.enemy": "Enemy",
-      "hud.yourTurn": "Your turn",
-      "hud.round": "Round {round}",
-      "hud.roundEnemy": "Round {round} · {who}",
-      "hud.roundTurn": "Round {round} · {turn}",
-      "hud.savings": "Savings: {savings} ({balance})",
-      "hud.selectKingdom": "Select a kingdom.",
-      "hud.allMovesDone": "All moves done — press ➜ to end your turn.",
-      "setup.color": "Your color",
-      "setup.difficulty": "Enemy difficulty",
-      "setup.mapsize": "Map size",
-      "setup.density": "Map density",
-      "setup.enemies": "Enemies",
-      "setup.seed": "Seed",
-      "setup.start": "Start game",
-      "setup.startChallenge": "Start challenge",
-      "setup.randomSeed": "Generate a random seed",
-      "setup.player": "Player {n}",
-      "setup.dailyNote":
-        "Challenge of the day — one map for everyone today. You may pick the <strong>difficulty</strong>; it is shown with your result. Press <strong>Start challenge</strong> to play it.",
-      "setup.pastDailyNote":
-        "Challenge of the day ({date}) — a past day, still the same map for everyone. You may pick the <strong>difficulty</strong>; it is shown with your result. Press <strong>Start challenge</strong> to play it.",
-      "setup.sharedNote":
-        "Shared challenge — these are the settings from the chat. Press <strong>Start challenge</strong> to play the identical map; your result goes back to the chat.",
-
-      "diff.LEVEL_1": "Easy",
-      "diff.LEVEL_2": "Medium",
-      "diff.LEVEL_3": "Hard",
-      "diff.LEVEL_4": "Very hard",
-      "size.SMALL": "Small",
-      "size.MEDIUM": "Medium",
-      "size.LARGE": "Large",
-      "size.XLARGE": "Huge",
-      "size.XXLARGE": "Gigantic",
-      "density.LOOSE": "Spread-out",
-      "density.MEDIUM": "Moderate",
-      "density.DENSE": "Compact",
-
-      "mode.label": "{modeLower} mode",
-      "mode.suffix": "in {modeLower} mode",
-
-      "chat.sharedChallenge":
-        "{name} shared a challenge • difficulty {difficultyLower}, size {sizeLower}, {players} players, seed {seed}",
-      "chat.sharedDaily": "{name} shared the challenge of the day ({date})",
-      "chat.mapDetails":
-        "difficulty {difficultyLower}, size {sizeLower}, {players} players, seed {seed}",
-      "chat.resultBeat": "{name} beat a challenge in round {round} • {map}",
-      "chat.resultLost": "{name} lost a challenge in round {round} • {map}",
-      "chat.resultGaveUp": "{name} gave up a challenge • {map}",
-      "chat.resultBeatShort": "{name} beat a challenge in round {round}",
-      "chat.resultLostShort": "{name} lost a challenge in round {round}",
-      "chat.resultGaveUpShort": "{name} gave up a challenge",
-      "chat.resultBeatDaily":
-        "{name} beat the challenge of the day ({date}) {modeSuffix}",
-      "chat.resultLostDaily":
-        "{name} lost the challenge of the day ({date}) {modeSuffix}",
-      "chat.resultGaveUpDaily":
-        "{name} gave up the challenge of the day ({date}) {modeSuffix}",
-
-      "toast.chatUnavailable":
-        "Chat integration is only available inside a webxdc messenger.",
-      "toast.sendFailed": "Could not send update.",
-      "toast.colorNotOccupied":
-        "Your color must be one of the occupied starting positions.",
-      "toast.notEnoughPeasant": "Not enough money for a peasant.",
-      "toast.notEnoughTower": "Not enough money for a tower.",
-      "toast.nothingToUndo": "Nothing to undo.",
-      "toast.placeFirst": "Place your object on the map first.",
-      "toast.noShareable": "This game has no shareable settings.",
-      "toast.challengeShared": "Challenge shared to the chat!",
-
-      "dlg.endTurn.title": "End turn?",
-      "dlg.endTurn.text":
-        "You might have forgotten to do your moves for a kingdom.\n\nAre you sure you want to end your turn?",
-      "dlg.endTurn.yes": "Yes, end turn",
-      "dlg.endTurn.keep": "Keep playing",
-      "dlg.menu.share": "Share challenge to chat",
-      "dlg.menu.resign": "Resign (back to menu)",
-      "dlg.menu.close": "Close menu",
-      "dlg.resign.title": "Resign?",
-      "dlg.resign.text": "Your progress will be lost. Are you sure?",
-      "dlg.resign.confirm": "Resign",
-      "dlg.defeat.text":
-        "All your kingdoms were conquered by the enemy in round {round}.",
-
-      "over.victoryTitle": "VICTORY!",
-      "over.defeatTitle": "DEFEAT!",
-      "over.allDefeated": "You defeated all your enemies in round {round}.",
-      "over.surrendered": "Your enemies surrendered in round {round}.",
-      "over.wonRound": "You won in round {round}.",
-      "over.enemyMajority":
-        "Your enemy conquered a majority of the territory in round {round}.",
-      "over.allConquered": "All your kingdoms were conquered in round {round}.",
-      "over.shareMap": "Share this map",
-      "over.newGame": "New game",
-      "over.mainMenu": "Main menu",
-      "list.intro":
-        "Maps shared in this chat. Play the exact same island and settings. Your best result is sent back to the chat.",
-      "list.empty":
-        "No challenges yet. Start a game and use the menu button during the game to share it to the chat!",
-      "list.unavailable":
-        "Chat integration is not available here. Challenges appear when this app is used in Delta Chat or another webxdc messenger.",
-      "list.yourBestWin": "Your best: victory in round {round}",
-      "list.yourBestLoss": "Your best: defeat in round {round}",
-      "list.youGaveUp": "You gave up",
-      "list.cardDaily": "Challenge of the day · {date}",
-      "list.cardPlayers": "{players} players · {difficulty}",
-      "list.cardDailyMeta": "{players} players · {size} · {modeLabel}",
-      "list.cardMeta": "{size} · seed {seed} · by {creator}",
-      "board.won": "won · round {round}",
-      "board.lost": "lost · round {round}",
-      "board.gaveUp": "gave up",
-
-      "howto.title": "How to Play",
-      "howto.p1":
-        "Each tile is colored to show which player owns it. Two or more connected tiles of the same color form a <b>kingdom</b>. Conquer the whole island to win: the game ends when one player owns 80% of all kingdom tiles.",
-      "howto.p2":
-        "<b>Select a kingdom</b> by tapping one of your tiles (white outline). Its finances are shown in the top left: <i>Savings (+income)</i>. Each kingdom earns one coin per tile that has no tree on it. Units cost salary every turn.",
-      "howto.p3":
-        "<b>Units &amp; towers:</b> buy a peasant for 10 coins, place it on one of your own tiles or on an enemy tile adjacent to your kingdom. Place a peasant on another unit to combine them into a stronger unit. Only knights and barons can destroy towers.",
-      "howto.unit": "Unit",
-      "howto.strength": "Strength",
-      "howto.salary": "Salary",
-      "unit.PEASANT": "Peasant",
-      "unit.SPEARMAN": "Spearman",
-      "unit.KNIGHT": "Knight",
-      "unit.BARON": "Baron",
-      "howto.p5":
-        "<b>Protection:</b> units, capitals and towers protect their tile and all adjacent tiles; a digit and a shield in the corner of a tile show its protection level. You need a <i>stronger</i> unit than the protection to conquer.",
-      "howto.p6":
-        "<b>Capitals:</b> if a capital is destroyed (or a tile is cut off), the kingdom's savings are lost and a new capital is placed. If a kingdom is split, only the part with the capital keeps the money.",
-      "howto.p7":
-        "<b>Trees</b> block income. Palm trees grow on coast and spread every round; pine trees spread when two are adjacent. Place a unit on a tree to chop it (the unit cannot act afterwards). <b>Gravestones</b> appear when units can't be paid and turn into trees.",
-      "howto.p8":
-        "<b>Controls:</b> tap a tile to select a kingdom, tap a unit to pick it up and tap a target to place/conquer/combine. Double-tap an empty tile of the selected kingdom to buy and place a peasant at once. Buy buttons are at the bottom (right-click = peasant, middle-click = tower, long press also buys a tower). Undo works within your turn and the game is saved automatically.",
-      "howto.p9":
-        "<b>Challenges:</b> in a messenger you can share the current map to the chat. Everyone who plays it gets the same island and posts their result, so you can compare who won in the fewest rounds.",
-    },
-
+  const DICTS: Record<Lang, Dict> = {
+    en,
     de: {
       "menu.tagline": "Mittelalterliche Strategie. Erobere die Insel.",
       "menu.newGame": "Neues Spiel",
@@ -1079,33 +1087,38 @@ export const I18N = (() => {
     },
   };
 
-  const LANGS = ["en", "de", "fr", "it", "es", "pt"];
+  const LANGS: Lang[] = ["en", "de", "fr", "it", "es", "pt"];
 
   // First language we can speak, in the user's own preference order.
-  function detect() {
-    const cands = [];
-    try {
-      if (navigator.languages && navigator.languages.length)
-        cands.push(...navigator.languages);
-      if (navigator.language) cands.push(navigator.language);
-      if (navigator.userLanguage) cands.push(navigator.userLanguage);
-    } catch (e) {
-      /* no navigator: fall through to English */
+  function detect(): Lang {
+    const nav = typeof navigator === "undefined" ? null : navigator;
+    const cands: string[] = [];
+    if (nav) {
+      if (nav.languages && nav.languages.length) cands.push(...nav.languages);
+      if (nav.language) cands.push(nav.language);
+      // legacy IE/Opera property, not part of lib.dom
+      const legacy = (nav as Navigator & { userLanguage?: string })
+        .userLanguage;
+      if (legacy) cands.push(legacy);
     }
     for (const c of cands) {
       const base = String(c || "")
         .toLowerCase()
         .split(/[-_]/)[0];
-      if (DICTS[base]) return base;
+      if (isLang(base)) return base;
     }
     return "en";
+  }
+
+  function isLang(s: string): s is Lang {
+    return (LANGS as string[]).includes(s);
   }
 
   const lang = detect();
 
   // Lower-case a label the way the target language does it, so English can say
   // "difficulty hard" while German keeps "Schwierigkeit Schwer".
-  function lower(s) {
+  function lower(s: string): string {
     try {
       return String(s).toLocaleLowerCase(lang);
     } catch (e) {
@@ -1114,7 +1127,7 @@ export const I18N = (() => {
   }
 
   // "hard" -> "Hard" (locale aware, for labels that start a sentence)
-  function upper(s) {
+  function upper(s: string): string {
     try {
       const str = String(s);
       return str.charAt(0).toLocaleUpperCase(lang) + str.slice(1);
@@ -1123,21 +1136,24 @@ export const I18N = (() => {
     }
   }
 
-  function t(key, vars) {
-    let s = (DICTS[lang] && DICTS[lang][key]) || DICTS.en[key];
+  // keys reach t() from data-i18n attributes and prefixes built at runtime, so
+  function t(key: string, vars?: Record<string, string | number>): string {
+    const dict: Partial<Dict> = isLang(lang) ? DICTS[lang] : {};
+    let s = dict[key as TranslationKey] || DICTS.en[key as TranslationKey];
     if (s == null) return key;
     if (!vars) return s;
     // every string placeholder gets <name>Lower and <name>Cap forms, so a
     // template can put a label mid-sentence ("difficulty hard") or at the start
     // of a sentence ("Hard mode") and stay correct in every language.
-    const all = Object.assign({}, vars);
+    const all: Record<string, string | number> = Object.assign({}, vars);
     for (const k of Object.keys(vars)) {
-      if (typeof vars[k] === "string") {
-        all[k + "Lower"] = lower(vars[k]);
-        all[k + "Cap"] = upper(vars[k]);
+      const v = vars[k];
+      if (typeof v === "string") {
+        all[k + "Lower"] = lower(v);
+        all[k + "Cap"] = upper(v);
       }
     }
-    return s.replace(/\{(\w+)\}/g, (m, k) =>
+    return s.replace(/\{(\w+)\}/g, (m: string, k: string) =>
       all[k] != null ? String(all[k]) : m,
     );
   }
@@ -1145,16 +1161,16 @@ export const I18N = (() => {
   // Translates the static markup: data-i18n (textContent),
   // data-i18n-html (innerHTML, for strings with <b>/<i>),
   // data-i18n-title (title and aria-label, for icon buttons).
-  function apply(root) {
-    const scope = root || document;
+  function apply(root?: ParentNode): void {
+    const scope: ParentNode = root || document;
     for (const el of scope.querySelectorAll("[data-i18n]")) {
-      el.textContent = t(el.getAttribute("data-i18n"));
+      el.textContent = t(el.getAttribute("data-i18n") as string);
     }
     for (const el of scope.querySelectorAll("[data-i18n-html]")) {
-      el.innerHTML = t(el.getAttribute("data-i18n-html"));
+      el.innerHTML = t(el.getAttribute("data-i18n-html") as string);
     }
-    for (const el of scope.querySelectorAll("[data-i18n-title]")) {
-      const s = t(el.getAttribute("data-i18n-title"));
+    for (const el of scope.querySelectorAll<HTMLElement>("[data-i18n-title]")) {
+      const s = t(el.getAttribute("data-i18n-title") as string);
       el.title = s;
       if (el.hasAttribute("aria-label")) el.setAttribute("aria-label", s);
     }
@@ -1167,4 +1183,5 @@ export const I18N = (() => {
 })();
 
 // Short alias used throughout the app.
-export const t = (key, vars) => I18N.t(key, vars);
+export const t = (key: string, vars?: Record<string, string | number>) =>
+  I18N.t(key, vars);
