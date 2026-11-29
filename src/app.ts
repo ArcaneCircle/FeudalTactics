@@ -516,6 +516,29 @@ const Daily = {
   },
 };
 
+function mapTitle(m: ChallengeMeta): string {
+  const day = Daily.dateOf(m.seed);
+  return day
+    ? t("list.cardTitleDaily", { date: Daily.label(day) })
+    : t("list.cardTitleMap", { seed: m.seed });
+}
+
+function mapMetaText(m: ChallengeMeta): string {
+  const day = Daily.dateOf(m.seed);
+  return day
+    ? t("list.cardDailyMeta", {
+        players: m.playerCount,
+        size: mapSizeName(m.mapSize),
+        modeLabel: Daily.modeLabel(m.botLevel),
+      })
+    : t("list.cardMeta", {
+        players: m.playerCount,
+        difficulty: intelligenceName(m.botLevel),
+        size: mapSizeName(m.mapSize),
+        creator: m.creator || "?",
+      });
+}
+
 /** The player-facing name of a difficulty, or "?" for an unknown one. */
 function intelligenceName(level: IntelligenceLevel): string {
   return (INTELLIGENCE[level] || {}).name || "?";
@@ -2013,23 +2036,10 @@ const UI = {
       const today = day === Daily.key();
       const title = document.createElement("div");
       title.className = "title";
-      title.textContent = day
-        ? t("list.cardTitleDaily", { date: Daily.label(day) })
-        : t("list.cardTitleMap", { seed: m.seed });
+      title.textContent = mapTitle(m);
       const meta = document.createElement("div");
       meta.className = "meta";
-      meta.textContent = day
-        ? t("list.cardDailyMeta", {
-            players: m.playerCount,
-            size: mapSizeName(m.mapSize),
-            modeLabel: Daily.modeLabel(m.botLevel),
-          })
-        : t("list.cardMeta", {
-            players: m.playerCount,
-            difficulty: intelligenceName(m.botLevel),
-            size: mapSizeName(m.mapSize),
-            creator: m.creator || "?",
-          });
+      meta.textContent = mapMetaText(m);
       info.appendChild(title);
       info.appendChild(meta);
       const mine = Chat.bestFor(String(c.meta.seed));
@@ -2427,8 +2437,27 @@ function wireMenu(): void {
     ]);
   };
   $("btn-help").onclick = () => {
-    show("howto");
-    UI._returnToGameAfterHowto = true;
+    if (!App.gs) return;
+    const cfg = App.gs.config;
+    if (!cfg) return;
+    const meta: ChallengeMeta = {
+      seed: Number(cfg.seed),
+      playerCount: cfg.playerCount,
+      humanIndex: cfg.humanIndex,
+      botLevel: cfg.botLevel,
+      mapSize: cfg.mapSize,
+      density: cfg.density,
+      landMass: cfg.landMass,
+    };
+    const lines = [
+      t("mapinfo.size", { size: mapSizeName(cfg.mapSize) }),
+      t("mapinfo.density", { density: t("density." + cfg.density) }),
+      t("mapinfo.enemies", { count: cfg.playerCount - 1 }),
+      t("mapinfo.difficulty", { difficulty: intelligenceName(cfg.botLevel) }),
+    ];
+    dialog(mapTitle(meta), lines.join("\n"), [
+      { label: t("ui.close"), primary: true },
+    ]);
   };
   $("btn-undo").onclick = () => Flow.undo();
   $("btn-peasant").onclick = () => Flow.buyPeasant();
