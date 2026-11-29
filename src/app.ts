@@ -672,22 +672,13 @@ const Chat = {
     const key = aborted ? "GaveUp" : victory ? "Beat" : "Lost";
     const day = Daily.dateOf(setup && setup.seed);
     if (day) {
-      // "Foo beat the challenge of the day (1/1/2026) in hard mode"
-      // a result may carry no difficulty at all, then the line says nothing
-      const level = setup.mode || setup.botLevel;
-      const modeSuffix = level
-        ? t("mode.suffix", { mode: intelligenceName(level) })
-        : "";
+      const level = (setup.mode || setup.botLevel) as IntelligenceLevel;
+      const modeSuffix = t("mode.suffix", { mode: intelligenceName(level) });
       return t("chat.result" + key + "Daily", {
         name: Chat.name(),
         date: Daily.label(day),
         modeSuffix,
       }).replace(/\s+$/, "");
-    }
-    if (!setup || setup.seed == null) {
-      return aborted
-        ? t("chat.resultGaveUpShort", { name: Chat.name() })
-        : t("chat.result" + key + "Short", { name: Chat.name(), round });
     }
     return t("chat.result" + key, {
       name: Chat.name(),
@@ -717,13 +708,14 @@ const Chat = {
     round: number,
     aborted: boolean,
     mode?: IntelligenceLevel | null,
-    cfgIn?: ChallengeMeta | null,
+    cfgIn?: ChallengeMeta | GameConfig | null,
   ): boolean {
     const c = id ? Chat.challenges.get(id) : null;
     const cfg = cfgIn || (c && c.meta) || null;
     const setup: Partial<ChallengeMeta> = cfg
       ? {
-          seed: cfg.seed,
+          // a stored seed may be a string; ids and payloads use numbers
+          seed: Number(cfg.seed),
           playerCount: cfg.playerCount,
           humanIndex: cfg.humanIndex,
           botLevel: cfg.botLevel,
@@ -767,11 +759,6 @@ const Chat = {
         best = r;
     }
     return best;
-  },
-
-  beatenCount(): number {
-    if (Store.get("challengesSeen", false)) return 0;
-    return 0;
   },
 };
 
@@ -868,7 +855,7 @@ const Flow = {
         (isDaily || c.botLevel === cfg.botLevel) &&
         c.mapSize === cfg.mapSize &&
         Setup.densityName(c.density) === Setup.densityName(cfg.density);
-      if (same) challenge = Flow.makeChallengeId(cfg);
+      if (same) challenge = String(cfg.seed);
     }
     Setup.setMode(false);
     this.beginGame(cfg, challenge);
@@ -905,7 +892,7 @@ const Flow = {
     if (!g || !g.config) return false;
     if (Flow.isDaily(g)) return true;
     if (g.challengeId != null) return true;
-    return Chat.challenges.has(Flow.makeChallengeId(g.config));
+    return Chat.challenges.has(String(g.config.seed));
   },
 
   // Build the payload for "I beat this map in round N — can you?"
@@ -1123,21 +1110,22 @@ const Flow = {
     round: number,
     aborted?: boolean,
   ): boolean {
-    const id = App.gs && App.gs.challengeId;
+    const gs = App.gs as GameState;
+    const id = gs.challengeId;
     if (!id) return false;
     if (App.challengeReported) return false;
     App.challengeReported = true;
-    const cfg = (App.gs && App.gs.config) || null;
+    const cfg = gs.config || null;
     const sent = Chat.sendResult(
       id,
       victory,
       round,
       !!aborted,
       cfg && cfg.botLevel,
-      cfg as ChallengeMeta | null,
+      cfg,
     );
     const c = Chat.challenges.get(id);
-    if (c) UI.renderChallengeList && UI.renderChallengeList();
+    if (c) UI.renderChallengeList();
     return sent;
   },
 
@@ -1346,16 +1334,12 @@ const Flow = {
       return false;
     }
     if (!Chat.sendChallenge(meta)) return false;
-    gs.challengeId = Flow.makeChallengeId(meta);
+    gs.challengeId = String(meta.seed);
     if (gs.config) gs.config.challengeId = gs.challengeId;
     App.challengeReported = false;
     toast(t("toast.challengeShared"));
     Flow.saveGame();
     return true;
-  },
-
-  makeChallengeId(cfg: { seed: number | string }): string {
-    return String(cfg.seed);
   },
 };
 
@@ -2015,7 +1999,7 @@ const UI = {
       return;
     }
     for (const c of items) {
-      const m = c.meta as ChallengeMeta;
+      const m = c.meta;
       const div = document.createElement("div");
       div.className = "challenge-item";
       const info = document.createElement("div");
