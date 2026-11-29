@@ -535,8 +535,7 @@ h2 {
 }
 .challenge-item {
   display: flex;
-  align-items: flex-start;
-  align-self: flex-start;
+  align-items: center;
   gap: 10px;
   background: #16294f;
   border: 2px solid #33549a;
@@ -551,15 +550,18 @@ h2 {
   font-size: 12px;
   opacity: 0.75;
 }
-.challenge-item button {
+.challenge-item > button {
   white-space: nowrap;
+  flex: 0 0 auto;
+  align-self: center;
 }
 .challenge-item .beaten {
   color: #8fe08f;
   font-size: 12px;
 }
 .challenge-item .info {
-  flex: 1;
+  flex: 1 1 auto;
+  width: 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;

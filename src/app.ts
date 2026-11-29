@@ -501,8 +501,9 @@ const Daily = {
     return t("mode.label", { mode: intelligenceName(level) });
   },
 
+  // `key` may be a "Y-M-D" day or the 8-digit seed of one
   meta(key?: string): ChallengeMeta {
-    const k = key || Daily.key();
+    const k = (key && Daily.dateOf(key)) || key || Daily.key();
     const meta: ChallengeMeta = Object.assign(
       {
         seed: Daily.seed(k),
@@ -2013,11 +2014,8 @@ const UI = {
       const title = document.createElement("div");
       title.className = "title";
       title.textContent = day
-        ? t("list.cardDaily", { date: Daily.label(day) })
-        : t("list.cardPlayers", {
-            players: m.playerCount,
-            difficulty: intelligenceName(m.botLevel),
-          });
+        ? t("list.cardTitleDaily", { date: Daily.label(day) })
+        : t("list.cardTitleMap", { seed: m.seed });
       const meta = document.createElement("div");
       meta.className = "meta";
       meta.textContent = day
@@ -2027,8 +2025,9 @@ const UI = {
             modeLabel: Daily.modeLabel(m.botLevel),
           })
         : t("list.cardMeta", {
+            players: m.playerCount,
+            difficulty: intelligenceName(m.botLevel),
             size: mapSizeName(m.mapSize),
-            seed: m.seed,
             creator: m.creator || "?",
           });
       info.appendChild(title);
