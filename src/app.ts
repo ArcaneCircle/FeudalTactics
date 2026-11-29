@@ -250,6 +250,7 @@ export type ElementId =
   | "pref-show-enemy-turns"
   | "pref-warn-forgotten"
   | "seed-input"
+  | "seed-row"
   | "setup-challenge-note"
   | "setup-title"
   | "toast"
@@ -1455,6 +1456,7 @@ const Setup = {
     // a different game from everyone else's.
     Setup.locked = !!on;
     const daily = on === "daily";
+    $("seed-row").classList.toggle("hidden", daily);
     // difficulty is the one control a daily leaves editable, so it is handled
     // separately: locking is not additive, a previous lock must be undone
     const free = daily ? "difficulty" : null;
