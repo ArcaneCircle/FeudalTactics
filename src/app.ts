@@ -53,13 +53,13 @@ interface SetupConfig {
   challengeId?: string | null;
 }
 
-interface PartialLinkConfig {
-  seed: number | null;
-  playerCount: number | null;
-  humanIndex: number | null;
-  botLevel: IntelligenceLevel | null;
-  mapSize: MapSizeName | null;
-  density: DensityName | null;
+interface LinkConfig {
+  seed: number;
+  playerCount: number;
+  humanIndex: number;
+  botLevel: IntelligenceLevel;
+  mapSize: MapSizeName;
+  density: DensityName;
 }
 
 interface ChallengeMeta extends SetupConfig {
@@ -306,29 +306,23 @@ function show(id: string): void {
 function hide(id: string): void {
   $opt(id)?.classList.add("hidden");
 }
+const OVERLAYS = [
+  "menu",
+  "setup",
+  "challenges",
+  "howto",
+  "dialog",
+  "gameover",
+] as const;
+
 function showOverlayOnly(id: string): void {
-  for (const o of [
-    "menu",
-    "setup",
-    "challenges",
-    "howto",
-    "dialog",
-    "gameover",
-  ]) {
+  for (const o of OVERLAYS) {
     if (o === id) show(o);
     else hide(o);
   }
 }
 function hideAllOverlays(): void {
-  for (const o of [
-    "menu",
-    "setup",
-    "challenges",
-    "howto",
-    "dialog",
-    "gameover",
-  ])
-    hide(o);
+  for (const o of OVERLAYS) hide(o);
 }
 
 function dialog(title: string, text: string, buttons: DialogButton[]): void {
@@ -390,37 +384,18 @@ const DeepLink = {
     return "index.html?" + q.join("&");
   },
 
-  parse(): { seed: number; cfg: PartialLinkConfig } | null {
-    try {
-      const url = new URL(window.location.href);
-      let params = url.searchParams;
-      if (!params.get(DeepLink.FIELDS.seed) && url.hash.length > 1)
-        params = new URLSearchParams(url.hash.slice(1));
-      const f = DeepLink.FIELDS;
-      const num = (v: string | null): number | null =>
-        v != null && v !== "" && isFinite(parseInt(v, 10))
-          ? parseInt(v, 10)
-          : null;
-      const cfg: PartialLinkConfig = {
-        seed: num(params.get(f.seed)),
-        playerCount: num(params.get(f.playerCount)),
-        humanIndex: num(params.get(f.humanIndex)),
-        botLevel: params.get(f.botLevel) as IntelligenceLevel | null,
-        mapSize: params.get(f.mapSize) as MapSizeName | null,
-        density: params.get(f.density) as DensityName | null,
-      };
-      const complete =
-        cfg.seed != null &&
-        cfg.playerCount != null &&
-        cfg.humanIndex != null &&
-        cfg.botLevel &&
-        cfg.mapSize &&
-        cfg.density;
-      if (!complete) return null;
-      return { seed: cfg.seed as number, cfg };
-    } catch (e) {
-      return null;
-    }
+  parse(): LinkConfig | null {
+    const f = DeepLink.FIELDS;
+    const params = new URL(window.location.href).searchParams;
+    if (!params.get(f.seed)) return null;
+    return {
+      seed: Number(params.get(f.seed)),
+      playerCount: Number(params.get(f.playerCount)),
+      humanIndex: Number(params.get(f.humanIndex)),
+      botLevel: params.get(f.botLevel) as IntelligenceLevel,
+      mapSize: params.get(f.mapSize) as MapSizeName,
+      density: params.get(f.density) as DensityName,
+    };
   },
 
   // Applies a parsed target.
@@ -429,17 +404,15 @@ const DeepLink = {
   // New Game dialog opens pre-filled with the shared map, and Start begins the
   // same game. The shared game then runs as a challenge, so its result is
   // posted back to the chat exactly as if Play had been pressed.
-  apply(target: { seed: number; cfg: PartialLinkConfig }): boolean {
-    if (!target || !target.cfg) return false;
-    const day = Daily.dateOf(target.cfg.seed);
+  apply(cfg: LinkConfig): void {
+    const day = Daily.dateOf(cfg.seed);
     if (day) {
       Setup.openDaily(day);
-      return true;
+      return;
     }
     hideAllOverlays();
     show("setup");
-    Setup.prefill(target.cfg, "challenge");
-    return true;
+    Setup.prefill(cfg);
   },
 };
 
@@ -891,7 +864,7 @@ const Flow = {
     // a normal game.
     let challenge: string | null = null;
     const link = Setup.challenge;
-    if (link && link.cfg) {
+    if (link) {
       const c = link.cfg;
       // A daily lets the player pick the difficulty; that choice is reported in
       // the chat line, so it must not count as "the setup was changed".
@@ -969,7 +942,7 @@ const Flow = {
         ? Chat.challenges.get(App.gs.challengeId)
         : null;
     if (c && c.meta && c.meta.creator)
-      toast(`Challenge by ${c.meta.creator}`, 2600);
+      toast(t("ui.challengeBy", { creator: c.meta.creator }), 2600);
   },
 
   snapshot(): GameStateData {
@@ -1409,7 +1382,7 @@ interface SetupValues {
 
 /** A challenge the setup dialog is previewing. */
 interface SetupChallenge {
-  cfg: PartialLinkConfig;
+  cfg: LinkConfig;
   kind: "shared" | "daily";
 }
 
@@ -1456,18 +1429,14 @@ const Setup = {
   // Fills the dialog from a challenge config without starting anything. The
   // values live in the dialog only; cancelling leaves the player's own saved
   // preferences (Store "setup") untouched.
-  prefill(cfg: PartialLinkConfig, kind: "challenge" | "daily"): void {
+  prefill(cfg: LinkConfig): void {
     Setup.saved = Object.assign({}, Setup.values);
-    Setup.challenge =
-      kind === "challenge"
-        ? { cfg: Object.assign({}, cfg), kind: "shared" }
-        : null;
-    if (cfg.botLevel) Setup.values.difficulty = cfg.botLevel;
-    if (cfg.mapSize) Setup.values.mapsize = cfg.mapSize;
+    Setup.challenge = { cfg: Object.assign({}, cfg), kind: "shared" };
+    Setup.values.difficulty = cfg.botLevel;
+    Setup.values.mapsize = cfg.mapSize;
     Setup.values.density = Setup.densityName(cfg.density);
-    if (cfg.playerCount != null)
-      Setup.values.numbots = String(Math.max(1, cfg.playerCount - 1));
-    if (cfg.humanIndex != null) Setup.values.humanIndex = cfg.humanIndex;
+    Setup.values.numbots = String(Math.max(1, cfg.playerCount - 1));
+    Setup.values.humanIndex = cfg.humanIndex;
     for (const [id, key] of Setup.BINDS) {
       const el = $opt(id);
       if (!el) continue;
@@ -1491,8 +1460,8 @@ const Setup = {
   // it like any other daily.
   openDaily(day?: string): void {
     const meta = Daily.meta(day || Daily.key());
-    Setup.prefill(meta, "challenge");
-    (Setup.challenge as SetupChallenge).kind = "daily";
+    Setup.prefill(meta);
+    if (Setup.challenge) Setup.challenge.kind = "daily";
     hide("menu");
     show("setup");
     Setup.setMode("daily");
