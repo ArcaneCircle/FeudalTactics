@@ -314,8 +314,9 @@ const OVERLAYS = [
   "dialog",
   "gameover",
 ] as const;
+type OverlayId = (typeof OVERLAYS)[number];
 
-function showOverlayOnly(id: string): void {
+function showOverlayOnly(id: OverlayId): void {
   for (const o of OVERLAYS) {
     if (o === id) show(o);
     else hide(o);
@@ -494,21 +495,9 @@ const Daily = {
     density: DensityName;
   },
 
-  // Which difficulty a daily result was played on. Prefers what was actually
-  // played; falls back to the challenge's own setting.
-  difficultyOf(difficulty: unknown): IntelligenceLevel {
-    const key: unknown =
-      typeof difficulty === "string"
-        ? difficulty
-        : difficulty && (difficulty as { difficulty?: unknown }).difficulty;
-    return (key as IntelligenceLevel) || Daily.SETUP.botLevel;
-  },
-
   // "hard mode" from LEVEL_3, in the player's language
-  modeLabel(difficulty: unknown): string {
-    const name =
-      (INTELLIGENCE[Daily.difficultyOf(difficulty)] || {}).name || "?";
-    return t("mode.label", { mode: name });
+  modeLabel(level: IntelligenceLevel): string {
+    return t("mode.label", { mode: intelligenceName(level) });
   },
 
   meta(key?: string): ChallengeMeta {
@@ -524,6 +513,11 @@ const Daily = {
     return meta;
   },
 };
+
+/** The player-facing name of a difficulty, or "?" for an unknown one. */
+function intelligenceName(level: IntelligenceLevel): string {
+  return (INTELLIGENCE[level] || {}).name || "?";
+}
 
 const Chat = {
   challenges: new Map<string, ChatChallenge>(),
@@ -644,13 +638,12 @@ const Chat = {
     return p && p.seed != null ? String(p.seed) : null;
   },
 
-  describeMap(meta: Partial<ChallengeMeta>): string {
+  describeMap(meta: ChallengeMeta): string {
     return t("chat.mapDetails", {
-      difficulty:
-        (INTELLIGENCE[meta.botLevel as IntelligenceLevel] || {}).name || "?",
-      size: (meta.mapSize && mapSizeName(meta.mapSize)) || "?",
-      players: meta.playerCount as number,
-      seed: meta.seed as number,
+      difficulty: intelligenceName(meta.botLevel),
+      size: mapSizeName(meta.mapSize),
+      players: meta.playerCount,
+      seed: meta.seed,
     });
   },
 
@@ -663,7 +656,7 @@ const Chat = {
       });
     return t("chat.sharedChallenge", {
       name: Chat.name(),
-      difficulty: INTELLIGENCE[meta.botLevel].name,
+      difficulty: intelligenceName(meta.botLevel),
       size: mapSizeName(meta.mapSize),
       players: meta.playerCount,
       seed: meta.seed,
@@ -680,11 +673,10 @@ const Chat = {
     const day = Daily.dateOf(setup && setup.seed);
     if (day) {
       // "Foo beat the challenge of the day (1/1/2026) in hard mode"
-      const lvl = setup && (setup.mode || setup.botLevel);
-      const modeSuffix = lvl
-        ? t("mode.suffix", {
-            mode: (INTELLIGENCE[Daily.difficultyOf(lvl)] || {}).name || "?",
-          })
+      // a result may carry no difficulty at all, then the line says nothing
+      const level = setup.mode || setup.botLevel;
+      const modeSuffix = level
+        ? t("mode.suffix", { mode: intelligenceName(level) })
         : "";
       return t("chat.result" + key + "Daily", {
         name: Chat.name(),
@@ -1415,6 +1407,17 @@ const Setup = {
   ] as unknown as [ElementId, keyof SetupValues][],
   locked: false, // true while the challenge of the day is open
 
+  // Repaints the option buttons of every bound control from the current values.
+  repaint(): void {
+    for (const [id, key] of Setup.BINDS) {
+      for (const btn of $(id).querySelectorAll("button"))
+        btn.classList.toggle(
+          "active",
+          btn.getAttribute("data-value") === String(Setup.values[key]),
+        );
+    }
+  },
+
   // The density is a name in the UI but a number in the generator (Densities
   // enum: LOOSE 3, MEDIUM 0, DENSE -3). Challenge payloads in the wild can
   // carry either, so normalise to the name the dialog uses.
@@ -1437,19 +1440,9 @@ const Setup = {
     Setup.values.density = Setup.densityName(cfg.density);
     Setup.values.numbots = String(Math.max(1, cfg.playerCount - 1));
     Setup.values.humanIndex = cfg.humanIndex;
-    for (const [id, key] of Setup.BINDS) {
-      const el = $opt(id);
-      if (!el) continue;
-      for (const btn of el.querySelectorAll("button")) {
-        btn.classList.toggle(
-          "active",
-          btn.getAttribute("data-value") === String(Setup.values[key]),
-        );
-      }
-    }
+    Setup.repaint();
     Setup.renderColors();
-    const seed = $("seed-input");
-    if (seed) seed.value = String(cfg.seed);
+    $("seed-input").value = String(cfg.seed);
     Setup.setMode("shared");
   },
 
@@ -1535,20 +1528,18 @@ const Setup = {
           : t("menu.newGame");
     }
     const banner = $("setup-challenge-note");
-    if (banner) {
-      banner.classList.toggle("hidden", !on);
-      if (on === "daily") {
-        banner.innerHTML =
-          dailyDay && dailyDay !== Daily.key()
-            ? t("setup.pastDailyNote", { date: Daily.label(dailyDay) })
-            : t("setup.dailyNote");
-      } else if (on) {
-        banner.innerHTML = t("setup.sharedNote");
-      }
+    banner.classList.toggle("hidden", !on);
+    if (on === "daily") {
+      banner.innerHTML =
+        dailyDay && dailyDay !== Daily.key()
+          ? t("setup.pastDailyNote", { date: Daily.label(dailyDay) })
+          : t("setup.dailyNote");
+    } else if (on) {
+      banner.innerHTML = t("setup.sharedNote");
     }
-    const start = $("btn-start");
-    if (start)
-      start.textContent = on ? t("setup.startChallenge") : t("setup.start");
+    $("btn-start").textContent = on
+      ? t("setup.startChallenge")
+      : t("setup.start");
     if (!on) {
       Setup.challenge = null;
       if (Setup.saved) {
@@ -1556,16 +1547,7 @@ const Setup = {
         Setup.saved = null;
         Store.set("setup", Setup.values);
         // repaint the dialog so the restored values are what is shown
-        for (const [id, key] of Setup.BINDS) {
-          const el = $(id);
-          if (!el) continue;
-          for (const btn of el.querySelectorAll("button")) {
-            btn.classList.toggle(
-              "active",
-              btn.getAttribute("data-value") === String(Setup.values[key]),
-            );
-          }
-        }
+        Setup.repaint();
         Setup.renderColors();
       }
     }
@@ -2048,7 +2030,7 @@ const UI = {
         ? t("list.cardDaily", { date: Daily.label(day) })
         : t("list.cardPlayers", {
             players: m.playerCount,
-            difficulty: (INTELLIGENCE[m.botLevel] || {}).name || "?",
+            difficulty: intelligenceName(m.botLevel),
           });
       const meta = document.createElement("div");
       meta.className = "meta";
