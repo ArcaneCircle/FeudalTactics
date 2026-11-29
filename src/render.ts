@@ -68,8 +68,8 @@ interface SpriteRegion {
 }
 
 const PLAYER_COLOR_PALETTE = [
-  [0, 129, 0],
   [17, 70, 45],
+  [0, 129, 0],
   [177, 188, 41],
   [156, 119, 21],
   [108, 70, 39],
