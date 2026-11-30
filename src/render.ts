@@ -960,12 +960,7 @@ const GameStateConverter = {
           drawTile.darken = true;
         }
       } else if (activePlayer.type === "BOT" && gs.activeKingdom != null) {
-        drawTile.darken = true;
-      } else if (activePlayer.type === "HUMAN" && gs.activeKingdom == null) {
-        // like the original: while nothing is selected, all tiles are shown
-        // normally; once a kingdom is active, everything else is dimmed
-      } else if (gs.activeKingdom != null) {
-        // not part of the active kingdom -> dim so the kingdom stands out
+        // darken non-active kingdom tiles during bot turns
         drawTile.darken = true;
       }
       result.tiles.set(HexMapHelper.key(tile.pos), drawTile);
