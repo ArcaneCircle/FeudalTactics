@@ -599,12 +599,12 @@ class MapRenderer {
     // semitransparent indicators (blinking, first animation frame)
     if (frameIdx === 0) {
       for (const grave of items.semitransparentGraveStones.values()) {
-        this._semiContent("gravestone", grave.pos, grave.darken ? 0.35 : 0.6);
+        this._semiContent("gravestone", grave.pos, 0.7, grave.darken);
       }
       for (const pos of items.semitransparentOakTrees)
-        this._semiContent("tree", pos, 0.35);
+        this._semiContent("tree", pos, 0.4, true);
       for (const pos of items.semitransparentPalmTrees)
-        this._semiContent("palm_tree", pos, 0.35);
+        this._semiContent("palm_tree", pos, 0.4, true);
     }
 
     this._drawProtectionBadges(items.protectionBadges);
@@ -650,8 +650,8 @@ class MapRenderer {
     );
   }
 
-  _semiContent(name: string, pos: Point, alpha: number): void {
-    const img = this._tintedRegion(name, 0, null, true, alpha);
+  _semiContent(name: string, pos: Point, alpha: number, darken: boolean): void {
+    const img = this._tintedRegion(name, 0, null, darken, alpha);
     const p = this.camera.worldToScreen(pos.x, pos.y + HEXTILE_HEIGHT);
     const scale = 1 / this.camera.zoom;
     this.ctx.drawImage(
@@ -1054,8 +1054,9 @@ const GameStateConverter = {
   },
 
   isUnitAboutToDie(gs: GameState, tile: Tile, content: Content): boolean {
-    const player = gs.players[tile.player as number];
-    if (player.type !== "HUMAN" || tile.kingdom == null) return false;
+    const player = gs.players.find((p) => p.index === tile.player);
+    if (player == null || player.type !== "HUMAN" || tile.kingdom == null)
+      return false;
     const kingdom = gs.kingdomById.get(tile.kingdom);
     if (!kingdom) return false;
     const income = GameStateHelper.getKingdomIncome(gs, kingdom);

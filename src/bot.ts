@@ -807,7 +807,7 @@ const BotAi = {
       }
     }
     if (!intelligence.smartAttacking) score = 0;
-    if (gs.players[tile.player as number].type === "BOT")
+    if (gs.players.find((p) => p.index === tile.player)?.type === "BOT")
       score += intelligence.attackOtherBotsBias;
     return { tile, score, requiredStrength: requiredStrength as UnitStrength };
   },
