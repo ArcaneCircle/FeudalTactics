@@ -80,12 +80,62 @@ const PLAYER_COLOR_CSS = PLAYER_COLOR_PALETTE.map(
 );
 
 const WATER_TILE_SIZE = 12;
-const SHIELD_SIZE = 2;
-const BADGE_INSET_X = 0;
-const BADGE_INSET_Y = 0.15;
+const BADGE_SIZE = 3;
+const BADGE_DIGIT_SCALE = 0.8;
+const BADGE_INSET_X = -0.6;
+const BADGE_INSET_Y = 0.4;
 const BADGE_DARKENED_OPACITY = 0.65;
 const LINE_EXTENSION = 0.14;
 const TILE_CONTENT_OFFSET_Y = HEXTILE_HEIGHT * -0.075;
+
+interface InkBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  image?: HTMLImageElement;
+}
+
+const spriteInkCache = new Map<string, InkBox>();
+function spriteInk(sp: InkBox): InkBox {
+  const key = sp.w + "x" + sp.h + "@" + sp.x + "," + sp.y;
+  const hit = spriteInkCache.get(key);
+  if (hit !== undefined) return hit;
+  const c = document.createElement("canvas");
+  c.width = sp.w;
+  c.height = sp.h;
+  const cx = c.getContext("2d", {
+    willReadFrequently: true,
+  }) as CanvasRenderingContext2D;
+  cx.drawImage(
+    sp.image as HTMLImageElement,
+    sp.x,
+    sp.y,
+    sp.w,
+    sp.h,
+    0,
+    0,
+    sp.w,
+    sp.h,
+  );
+  const data = cx.getImageData(0, 0, sp.w, sp.h).data;
+  let x0 = sp.w,
+    y0 = sp.h,
+    x1 = -1,
+    y1 = -1;
+  for (let y = 0; y < sp.h; y++) {
+    for (let x = 0; x < sp.w; x++) {
+      if (data[(y * sp.w + x) * 4 + 3] === 0) continue;
+      if (x < x0) x0 = x;
+      if (y < y0) y0 = y;
+      if (x > x1) x1 = x;
+      if (y > y1) y1 = y;
+    }
+  }
+  const ink = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  spriteInkCache.set(key, ink);
+  return ink;
+}
 
 const SHEETS: Record<
   string,
@@ -316,6 +366,68 @@ class MapRenderer {
   }
 
   // ---- image helpers ----
+  /** The shield with the digit centred on it, as one sprite. */
+  _badgeSprite(
+    level: number,
+    darken: boolean,
+    alpha: number,
+  ): HTMLCanvasElement {
+    const key = `badge|${level}|${darken}|${alpha}`;
+    const cached = this.imageCache.get(key);
+    if (cached) return cached;
+    const shield = TextureAtlasHelper.sprite("shield", 0);
+    const c = document.createElement("canvas");
+    c.width = shield.w * 2;
+    c.height = shield.h * 2;
+    const cx = ctx2d(c);
+    cx.imageSmoothingEnabled = false;
+    cx.drawImage(
+      shield.image,
+      shield.x,
+      shield.y,
+      shield.w,
+      shield.h,
+      0,
+      0,
+      c.width,
+      c.height,
+    );
+
+    cx.globalCompositeOperation = "source-atop";
+    cx.fillStyle = "rgba(0,0,0,0.25)";
+    cx.fillRect(0, 0, c.width, c.height);
+    cx.globalCompositeOperation = "source-over";
+
+    const digit = TextureAtlasHelper.sprite(
+      "digit" + Math.max(1, Math.min(4, level)),
+      0,
+    );
+    const dw = c.width * BADGE_DIGIT_SCALE;
+    const dh = c.height * BADGE_DIGIT_SCALE;
+    cx.drawImage(
+      digit.image,
+      digit.x,
+      digit.y,
+      digit.w,
+      digit.h,
+      (c.width - dw) / 2,
+      (c.height - dh) / 2,
+      dw,
+      dh,
+    );
+    if (darken) {
+      cx.globalCompositeOperation = "source-atop";
+      cx.fillStyle = `rgba(0,0,0,${1 - BADGE_DARKENED_OPACITY})`;
+      cx.fillRect(0, 0, c.width, c.height);
+    }
+    cx.globalCompositeOperation = "destination-in";
+    cx.globalAlpha = alpha;
+    cx.fillStyle = "#000";
+    cx.fillRect(0, 0, c.width, c.height);
+    this.imageCache.set(key, c);
+    return c;
+  }
+
   _tintedRegion(
     name: string,
     frame: number,
@@ -503,26 +615,12 @@ class MapRenderer {
   _drawProtectionBadges(badges: Map<number, ProtectionBadge>): void {
     for (const badge of badges.values()) {
       const alpha = badge.darken ? BADGE_DARKENED_OPACITY : 1;
-      const digit = "digit" + Math.max(1, Math.min(4, badge.level));
-      const digitImg = badge.darken
-        ? this._tintedRegion(digit, 0, null, true, alpha)
-        : this._tintedRegion(digit, 0, null, null, alpha);
-      const shieldImg = badge.darken
-        ? this._tintedRegion("shield", 0, null, true, alpha)
-        : this._tintedRegion("shield", 0, null, null, alpha);
       this._drawWorld(
-        digitImg,
-        badge.x + 0.2, // make number +0.2 closer to shield
+        this._badgeSprite(badge.level, badge.darken, alpha),
+        badge.x + 4 - BADGE_SIZE,
         badge.y,
-        SHIELD_SIZE,
-        SHIELD_SIZE,
-      );
-      this._drawWorld(
-        shieldImg,
-        badge.x + SHIELD_SIZE,
-        badge.y,
-        SHIELD_SIZE,
-        SHIELD_SIZE,
+        BADGE_SIZE,
+        BADGE_SIZE,
       );
     }
   }
@@ -987,7 +1085,7 @@ const GameStateConverter = {
     const cornerX = mapCoords.x + HEXTILE_WIDTH / 4;
     const cornerY = mapCoords.y - HEXTILE_HEIGHT / 2;
     result.protectionBadges.set(tile.idx, {
-      x: cornerX - 2 * SHIELD_SIZE - BADGE_INSET_X,
+      x: cornerX - 4 - BADGE_INSET_X,
       y: cornerY + BADGE_INSET_Y,
       level,
       darken: drawTile.darken,
@@ -1188,7 +1286,7 @@ export {
   PLAYER_COLOR_PALETTE,
   PLAYER_COLOR_CSS,
   WATER_TILE_SIZE,
-  SHIELD_SIZE,
+  spriteInk,
   BADGE_INSET_X,
   BADGE_INSET_Y,
   LINE_EXTENSION,

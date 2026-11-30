@@ -39,6 +39,7 @@ import {
   MapCamera,
   MapRenderer,
   GameStateConverter,
+  spriteInk,
 } from "./render";
 import "./styles.css";
 
@@ -113,13 +114,6 @@ interface DialogButton {
   primary?: boolean;
   subtle?: boolean;
   hidden?: boolean;
-}
-
-interface InkBox {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
 }
 
 const App = {
@@ -1637,63 +1631,6 @@ const Setup = {
 // ---------------------------------------------------------------------------
 // UI
 // ---------------------------------------------------------------------------
-// Alpha bounding box of one sprite cell, in cell-local pixels, plus a cache keyed
-// by sheet + cell so measuring happens once per sprite and not once per paint.
-/** A sprite cell plus the measured alpha box around it. */
-interface InkBox {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  image?: HTMLImageElement;
-}
-
-const spriteInkCache = new Map<string, InkBox | null>();
-function spriteInk(sp: InkBox): InkBox | null {
-  const key = sp.w + "x" + sp.h + "@" + sp.x + "," + sp.y;
-  const hit = spriteInkCache.get(key);
-  if (hit !== undefined) return hit;
-  const c = document.createElement("canvas");
-  c.width = sp.w;
-  c.height = sp.h;
-  const cx = c.getContext("2d", {
-    willReadFrequently: true,
-  }) as CanvasRenderingContext2D;
-  cx.drawImage(
-    sp.image as HTMLImageElement,
-    sp.x,
-    sp.y,
-    sp.w,
-    sp.h,
-    0,
-    0,
-    sp.w,
-    sp.h,
-  );
-  let data;
-  try {
-    data = cx.getImageData(0, 0, sp.w, sp.h).data;
-  } catch (e) {
-    return null; // canvas is somehow tainted: caller keeps the icon hidden
-  }
-  let x0 = sp.w,
-    y0 = sp.h,
-    x1 = -1,
-    y1 = -1;
-  for (let y = 0; y < sp.h; y++) {
-    for (let x = 0; x < sp.w; x++) {
-      if (data[(y * sp.w + x) * 4 + 3] === 0) continue;
-      if (x < x0) x0 = x;
-      if (y < y0) y0 = y;
-      if (x > x1) x1 = x;
-      if (y > y1) y1 = y;
-    }
-  }
-  const ink = x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
-  spriteInkCache.set(key, ink);
-  return ink;
-}
-
 const UI = {
   hudHeldObject: undefined as undefined,
   _hintTimer: null as ReturnType<typeof setTimeout> | null,
@@ -1817,7 +1754,6 @@ const UI = {
     const sp = TextureAtlasHelper.sprite(name, 0);
     if (!sp.image) return; // sheets not decoded yet: painted again after load
     const ink = spriteInk(sp);
-    if (!ink) return;
     const scale = boxPx / Math.max(ink.w, ink.h);
     element.style.imageRendering = "pixelated";
     element.style.backgroundRepeat = "no-repeat";
