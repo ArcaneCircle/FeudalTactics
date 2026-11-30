@@ -90,6 +90,10 @@ body {
 .small {
   font-size: 13px;
 }
+.overlay a {
+  color: #ffe08a;
+  text-decoration: underline;
+}
 
 #hud-buttons {
   display: flex;

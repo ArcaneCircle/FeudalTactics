@@ -33,6 +33,8 @@ const en = {
     "Runs fully offline inside a webxdc mini app. No tracking, no network access, no ads. Your games are saved locally in this chat's app storage.",
   "about.p4":
     "<b>Challenges:</b> inside a messenger you can share a map to the chat and compare results with everyone who plays it.",
+  "about.credits":
+    'Sound effects come from <b>Unciv</b>. The victory jingle is <i>Jingle_Achievement</i> by LittleRobotSoundFactory, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; the other sounds are CC0.',
 
   "hud.menu": "Menu",
   "hud.undo": "Undo (Backspace)",
@@ -222,6 +224,8 @@ export const I18N = (() => {
         "Läuft vollständig offline als webxdc-Mini-App. Kein Tracking, kein Netzwerkzugriff, keine Werbung. Deine Spiele werden lokal im App-Speicher dieses Chats gesichert.",
       "about.p4":
         "<b>Herausforderungen:</b> In einem Messenger kannst du eine Karte in den Chat teilen und Ergebnisse mit allen vergleichen, die sie spielen.",
+      "about.credits":
+        'Die Soundeffekte stammen aus <b>Unciv</b>. Der Sieges-Jingle ist <i>Jingle_Achievement</i> von LittleRobotSoundFactory unter <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; die übrigen Klänge sind CC0.',
 
       "hud.menu": "Menü",
       "hud.undo": "Rückgängig (Backspace)",
@@ -411,6 +415,8 @@ export const I18N = (() => {
         "Fonctionne entièrement hors ligne dans une mini-application webxdc. Aucun suivi, aucun accès réseau, aucune publicité. Tes parties sont enregistrées localement dans le stockage de cette discussion.",
       "about.p4":
         "<b>Défis :</b> dans une messagerie, tu peux partager une carte dans la discussion et comparer tes résultats avec tous ceux qui la jouent.",
+      "about.credits":
+        'Les effets sonores viennent d\'<b>Unciv</b>. Le jingle de victoire est <i>Jingle_Achievement</i> de LittleRobotSoundFactory, sous licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ; les autres sons sont en CC0.',
 
       "hud.menu": "Menu",
       "hud.undo": "Annuler (Retour arrière)",
@@ -595,6 +601,8 @@ export const I18N = (() => {
         "Funziona completamente offline dentro una mini app webxdc. Nessun tracciamento, nessun accesso alla rete, nessuna pubblicità. Le tue partite vengono salvate localmente nella memoria dell'app di questa chat.",
       "about.p4":
         "<b>Sfide:</b> in un messenger puoi condividere una mappa nella chat e confrontare i risultati con tutti quelli che la giocano.",
+      "about.credits":
+        'Gli effetti sonori provengono da <b>Unciv</b>. Il jingle di vittoria è <i>Jingle_Achievement</i> di LittleRobotSoundFactory, con licenza <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; gli altri suoni sono CC0.',
 
       "hud.menu": "Menu",
       "hud.undo": "Annulla (Backspace)",
@@ -779,6 +787,8 @@ export const I18N = (() => {
         "Funciona totalmente sin conexión dentro de una mini app webxdc. Sin rastreo, sin acceso a la red y sin publicidad. Tus partidas se guardan localmente en el almacenamiento de esta conversación.",
       "about.p4":
         "<b>Retos:</b> dentro de una mensajería puedes compartir un mapa en el chat y comparar resultados con todos los que lo jueguen.",
+      "about.credits":
+        'Los efectos de sonido provienen de <b>Unciv</b>. El jingle de victoria es <i>Jingle_Achievement</i> de LittleRobotSoundFactory, con licencia <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; los demás sonidos son CC0.',
 
       "hud.menu": "Menú",
       "hud.undo": "Deshacer (Retroceso)",
@@ -965,6 +975,8 @@ export const I18N = (() => {
         "Funciona totalmente offline dentro de uma mini app webxdc. Sem rastreio, sem acesso à rede e sem publicidade. Os teus jogos são guardados localmente no armazenamento desta conversa.",
       "about.p4":
         "<b>Desafios:</b> dentro de um mensageiro podes partilhar um mapa no chat e comparar resultados com todos os que o jogarem.",
+      "about.credits":
+        'Os efeitos sonoros vêm do <b>Unciv</b>. O jingle de vitória é <i>Jingle_Achievement</i> de LittleRobotSoundFactory, sob licença <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; os outros sons são CC0.',
 
       "hud.menu": "Menu",
       "hud.undo": "Desfazer (Retrocesso)",

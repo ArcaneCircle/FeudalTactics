@@ -41,6 +41,7 @@ import {
   GameStateConverter,
   spriteInk,
 } from "./render";
+import { Sound } from "./sound";
 import "./styles.css";
 
 interface SetupConfig {
@@ -1220,11 +1221,43 @@ const Flow = {
       )
     )
       return false;
+    const tile = move.pos ? GameStateHelper.tileAt(gs, move.pos) : null;
+    const target = tile != null ? tile.content : null;
+    const held = gs.heldObject;
     if (move.type !== "ACTIVATE_KINGDOM") Flow.pushUndo();
     GameStateHelper.applyPlayerMove(gs, move);
     GameStateHelper.prepare(gs);
+    Flow.playMoveSound(move, target, held);
     Flow.afterHumanMove(move);
     return true;
+  },
+
+  playMoveSound(
+    move: PlayerMove,
+    target: Content | null,
+    held: Content | null,
+  ): void {
+    switch (move.type) {
+      case "COMBINE_UNITS":
+        Sound.play("upgrade");
+        return;
+      case "PLACE_OWN":
+        if (held != null && held.k === "tower") Sound.play("setup");
+        else if (Content.isBlocking(target)) Sound.play("whoosh");
+        return;
+      case "CONQUER":
+        Sound.play(
+          target != null &&
+            (target.k === "unit" ||
+              target.k === "capital" ||
+              target.k === "tower")
+            ? "metalhit"
+            : "whoosh",
+        );
+        return;
+      default:
+        return;
+    }
   },
 
   afterHumanMove(move: PlayerMove): void {
@@ -1852,6 +1885,7 @@ const UI = {
         text = t("over.allConquered", { round: gs.round });
       }
     }
+    if (humanWon && !redraw) Sound.play("WLTK");
     $("gameover-title").textContent = title;
     $("gameover-text").textContent = text;
     Flow.reportChallengeEnd(humanWon, winRound, false);
@@ -2456,6 +2490,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   resize();
   Input.init(canvas);
   Flow.loadPrefs();
+  document.addEventListener(
+    "click",
+    (e) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (el != null && el.closest("button") != null) Sound.play("click");
+    },
+    true,
+  );
   Setup.init();
   wireMenu();
   Chat.init();
@@ -2511,6 +2553,7 @@ window.__feudalTactics = {
   frame,
   I18N,
   t,
+  Sound,
   TextureAtlasHelper,
   MapCamera,
   MapRenderer,
