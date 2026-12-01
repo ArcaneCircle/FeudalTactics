@@ -1173,6 +1173,7 @@ const Flow = {
       gs.heldObject == null &&
       InputValidationHelper.checkChangeActiveKingdom(gs, player.index, tile)
     ) {
+      Sound.play("click");
       Flow.tryMove({ type: "ACTIVATE_KINGDOM", pos: tile.pos });
     } else if (tile != null) {
       if (gs.heldObject == null) {
@@ -1230,6 +1231,9 @@ const Flow = {
       case "COMBINE_UNITS":
         Sound.play("upgrade");
         return;
+      case "BUY_PEASANT":
+        if (held != null && held.k === "unit") Sound.play("upgrade");
+        return;
       case "PLACE_OWN":
         if (held != null && held.k === "tower") Sound.play("setup");
         else if (Content.isBlocking(target)) Sound.play("whoosh");
@@ -1272,9 +1276,13 @@ const Flow = {
     }, 500);
   },
 
-  // Buying always needs a selected kingdom: the cost comes out of that
-  // kingdom's savings. Without one there is nothing to buy from, so bail out
-  // silently rather than showing "not enough money".
+  willMergeOnBuy(): boolean {
+    const gs = App.gs;
+    if (gs == null || !Flow.canBuyFromSelection()) return false;
+    const held = gs.heldObject;
+    return held != null && held.k === "unit";
+  },
+
   canBuyFromSelection(): boolean {
     return !!(
       App.gs &&
@@ -2483,7 +2491,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     "click",
     (e) => {
       const el = e.target instanceof Element ? e.target : null;
-      if (el != null && el.closest("button") != null) Sound.play("click");
+      const button = el != null ? el.closest("button") : null;
+      if (button == null) return;
+      if (button.id === "btn-peasant" && Flow.willMergeOnBuy()) return;
+      Sound.play("click");
     },
     true,
   );
