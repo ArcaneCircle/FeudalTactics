@@ -1049,7 +1049,10 @@ const Flow = {
     UI.updateHud();
     const intel = INTELLIGENCE[App.gs.botIntelligence] || INTELLIGENCE.LEVEL_1;
     App.botGenerator = BotAi.doTurn(App.gs, intel);
-    const speed = App.prefs.showEnemyTurns ? App.prefs.enemySpeed : 0;
+    const speed =
+      App.prefs.showEnemyTurns && !App.skipEnemyDisplay
+        ? App.prefs.enemySpeed
+        : 0;
     if (speed === 0) {
       // fast-forward without rendering intermediate states
       for (;;) {
@@ -1080,6 +1083,7 @@ const Flow = {
 
   skipEnemyTurn(): void {
     if (!App.gs || App.botGenerator == null) return;
+    App.skipEnemyDisplay = true;
     if (App.botTimer) {
       clearTimeout(App.botTimer);
       App.botTimer = null;
