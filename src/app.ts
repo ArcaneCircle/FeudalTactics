@@ -2102,11 +2102,9 @@ const UI = {
       }
       div.appendChild(info);
       const play = document.createElement("button");
-      play.className = "big-btn primary";
+      play.className = "big-btn primary small";
       // a daily challenge is joined, not handed out: only today's can be played
       play.textContent = day && !today ? t("ui.expired") : t("ui.play");
-      play.style.minHeight = "36px";
-      play.style.fontSize = "14px";
       play.disabled = !!day && !today;
       play.onclick = () => {
         UI.markChallengesSeen();

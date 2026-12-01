@@ -348,43 +348,82 @@ h2 {
 }
 
 .big-btn {
+  --cut: 13.3px;
+  --rim: #33549a;
+  --face-top: #21396b;
+  --face-bottom: #16294f;
+  --hex: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% 50%,
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 50%
+  );
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  position: relative;
+  z-index: 0;
   min-height: 46px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  border: 2px solid #33549a;
-  background: linear-gradient(180deg, #21396b, #16294f);
+  padding: 10px var(--btn-pad-x, calc(var(--cut) + 16px));
+  border: 0;
+  background: none;
   color: #f3e9d2;
-  font-size: 17px;
+  font-size: clamp(13px, 4.3vw, 17px);
   font-family: inherit;
   font-weight: bold;
   cursor: pointer;
-  box-shadow:
-    0 2px 0 #0a1328,
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  text-align: center;
+  white-space: nowrap;
+  filter: drop-shadow(0 2px 0 #0a1328);
+}
+.big-btn::before,
+.big-btn::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  clip-path: var(--hex);
+}
+.big-btn::before {
+  inset: 0;
+  z-index: -2;
+  background: var(--rim);
+}
+.big-btn::after {
+  inset: 2px;
+  z-index: -1;
+  background: linear-gradient(180deg, var(--face-top), var(--face-bottom));
 }
 .big-btn:active {
   transform: translateY(1px);
-  box-shadow: 0 1px 0 #0a1328;
+  filter: drop-shadow(0 1px 0 #0a1328);
+}
+.big-btn.small {
+  --cut: 10.4px;
+  --btn-pad-x: 22px;
+  min-height: 36px;
+  font-size: 14px;
 }
 .big-btn.primary {
-  background: linear-gradient(180deg, #f2b02c, #cf8610);
-  border-color: #8a5a05;
+  --rim: #8a5a05;
+  --face-top: #f2b02c;
+  --face-bottom: #cf8610;
   color: #24170a;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .big-btn.subtle {
-  background: transparent;
-  border-color: #33549a;
+  --rim: #33549a;
+  --face-top: #0f1e3f;
+  --face-bottom: #0f1e3f;
   color: #cdd8f2;
   font-weight: normal;
 }
 .big-btn.danger {
-  background: linear-gradient(180deg, #b8352c, #8a221a);
-  border-color: #5e150f;
+  --rim: #5e150f;
+  --face-top: #b8352c;
+  --face-bottom: #8a221a;
 }
 .badge {
   background: #f0a81e;
