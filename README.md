@@ -22,7 +22,6 @@ and a daily challenge.
 | Undo                                       | arrow-left button                                    | `Ctrl+Z` / `Backspace` |
 | Pan / zoom                                 | drag / pinch or wheel                                | —                      |
 
-Double-tap an empty tile of the selected kingdom to buy **and** place a peasant at once.
 
 ## Credits
 

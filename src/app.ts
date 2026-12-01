@@ -1159,7 +1159,6 @@ const Flow = {
     const player = gs.players[gs.playerTurn];
     const now = Date.now();
     const key = hex.x + "," + hex.y;
-    const isDoubleTap = App.lastTap.key === key && now - App.lastTap.time < 400;
     App.lastTap = { key, time: now };
 
     GameStateHelper.prepare(gs);
@@ -1177,15 +1176,6 @@ const Flow = {
     } else if (tile != null) {
       if (gs.heldObject == null) {
         if (
-          isDoubleTap &&
-          InputValidationHelper.checkBuyAndPlaceUnitInstantly(
-            gs,
-            player.index,
-            tile,
-          )
-        ) {
-          Flow.tryMove({ type: "BUY_AND_PLACE_PEASANT", pos: tile.pos });
-        } else if (
           InputValidationHelper.checkPickupObject(gs, player.index, tile)
         ) {
           Flow.tryMove({ type: "PICK_UP", pos: tile.pos });

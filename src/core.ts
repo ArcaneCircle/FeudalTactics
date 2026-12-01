@@ -124,8 +124,6 @@ export type MoveType =
   | "CONQUER"
   | "BUY_PEASANT"
   | "BUY_TOWER"
-  | "BUY_AND_PLACE_PEASANT"
-  | "BUY_AND_PLACE_TOWER"
   | "ACTIVATE_KINGDOM"
   | "END_TURN"
   | "UNDO_LAST_MOVE";
@@ -1667,14 +1665,6 @@ const GameStateHelper = {
       case "BUY_TOWER":
         GameStateHelper.buyTower(gs);
         break;
-      case "BUY_AND_PLACE_PEASANT":
-        GameStateHelper.buyPeasant(gs);
-        if (tile) GameStateHelper.placeOwn(gs, tile);
-        break;
-      case "BUY_AND_PLACE_TOWER":
-        GameStateHelper.buyTower(gs);
-        if (tile) GameStateHelper.placeOwn(gs, tile);
-        break;
       case "ACTIVATE_KINGDOM":
         if (tile && tile.kingdom != null && gs.kingdomById.has(tile.kingdom))
           GameStateHelper.activateKingdom(
@@ -1893,18 +1883,6 @@ const InputValidationHelper = {
         return InputValidationHelper.checkBuyObject(gs, playerIndex, "unit");
       case "BUY_TOWER":
         return InputValidationHelper.checkBuyObject(gs, playerIndex, "tower");
-      case "BUY_AND_PLACE_PEASANT":
-        return InputValidationHelper.checkBuyAndPlaceUnitInstantly(
-          gs,
-          playerIndex,
-          tile,
-        );
-      case "BUY_AND_PLACE_TOWER":
-        return InputValidationHelper.checkBuyAndPlaceTowerInstantly(
-          gs,
-          playerIndex,
-          tile,
-        );
       case "ACTIVATE_KINGDOM":
         return InputValidationHelper.checkChangeActiveKingdom(
           gs,
