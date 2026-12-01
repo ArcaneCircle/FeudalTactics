@@ -117,10 +117,6 @@ body {
 .round-btn:active {
   transform: scale(0.94);
 }
-#btn-help {
-  font-style: italic;
-  font-family: Georgia, serif;
-}
 
 #hud-bottom {
   position: absolute;

@@ -211,7 +211,6 @@ export type ElementId =
   | "btn-challenges"
   | "btn-daily"
   | "btn-endturn"
-  | "btn-help"
   | "btn-howto"
   | "btn-menu"
   | "btn-newgame"
@@ -1780,6 +1779,30 @@ const UI = {
     UI.updateHand(false);
   },
 
+  showMapDetails(): void {
+    if (!App.gs) return;
+    const cfg = App.gs.config;
+    if (!cfg) return;
+    const meta: ChallengeMeta = {
+      seed: Number(cfg.seed),
+      playerCount: cfg.playerCount,
+      humanIndex: cfg.humanIndex,
+      botLevel: cfg.botLevel,
+      mapSize: cfg.mapSize,
+      density: cfg.density,
+      landMass: cfg.landMass,
+    };
+    const lines = [
+      t("mapinfo.size", { size: mapSizeName(cfg.mapSize) }),
+      t("mapinfo.density", { density: t("density." + cfg.density) }),
+      t("mapinfo.enemies", { count: cfg.playerCount - 1 }),
+      t("mapinfo.difficulty", { difficulty: intelligenceName(cfg.botLevel) }),
+    ];
+    dialog(mapTitle(meta), lines.join("\n"), [
+      { label: t("ui.close"), primary: true },
+    ]);
+  },
+
   paintSprite(element: HTMLElement, name: string, boxPx: number): void {
     const sp = TextureAtlasHelper.sprite(name, 0);
     if (!sp.image) return; // sheets not decoded yet: painted again after load
@@ -2389,6 +2412,10 @@ function wireMenu(): void {
         },
       },
       {
+        label: t("menu.mapInfo"),
+        action: () => UI.showMapDetails(),
+      },
+      {
         label: t("howto.title"),
         action: () => {
           hide("hud");
@@ -2401,29 +2428,6 @@ function wireMenu(): void {
         subtle: true,
         action: () => {},
       },
-    ]);
-  };
-  $("btn-help").onclick = () => {
-    if (!App.gs) return;
-    const cfg = App.gs.config;
-    if (!cfg) return;
-    const meta: ChallengeMeta = {
-      seed: Number(cfg.seed),
-      playerCount: cfg.playerCount,
-      humanIndex: cfg.humanIndex,
-      botLevel: cfg.botLevel,
-      mapSize: cfg.mapSize,
-      density: cfg.density,
-      landMass: cfg.landMass,
-    };
-    const lines = [
-      t("mapinfo.size", { size: mapSizeName(cfg.mapSize) }),
-      t("mapinfo.density", { density: t("density." + cfg.density) }),
-      t("mapinfo.enemies", { count: cfg.playerCount - 1 }),
-      t("mapinfo.difficulty", { difficulty: intelligenceName(cfg.botLevel) }),
-    ];
-    dialog(mapTitle(meta), lines.join("\n"), [
-      { label: t("ui.close"), primary: true },
     ]);
   };
   $("btn-undo").onclick = () => Flow.undo();
