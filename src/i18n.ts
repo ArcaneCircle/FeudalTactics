@@ -1199,28 +1199,7 @@ export const I18N = (() => {
     );
   }
 
-  // Translates the static markup: data-i18n (textContent),
-  // data-i18n-html (innerHTML, for strings with <b>/<i>),
-  // data-i18n-title (title and aria-label, for icon buttons).
-  function apply(root?: ParentNode): void {
-    const scope: ParentNode = root || document;
-    for (const el of scope.querySelectorAll("[data-i18n]")) {
-      el.textContent = t(el.getAttribute("data-i18n") as string);
-    }
-    for (const el of scope.querySelectorAll("[data-i18n-html]")) {
-      el.innerHTML = t(el.getAttribute("data-i18n-html") as string);
-    }
-    for (const el of scope.querySelectorAll<HTMLElement>("[data-i18n-title]")) {
-      const s = t(el.getAttribute("data-i18n-title") as string);
-      el.title = s;
-      if (el.hasAttribute("aria-label")) el.setAttribute("aria-label", s);
-    }
-    if (scope === document) {
-      document.documentElement.lang = I18N.lang;
-    }
-  }
-
-  return { lang, LANGS, t, apply, detect, DICTS };
+  return { lang, LANGS, t, detect, DICTS };
 })();
 
 // Short alias used throughout the app.

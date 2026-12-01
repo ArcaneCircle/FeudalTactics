@@ -43,6 +43,7 @@ import {
   spriteInk,
 } from "./render";
 import { Sound } from "./sound";
+import { build as buildDom } from "./dom";
 import "./styles.css";
 
 interface SetupConfig {
@@ -204,8 +205,6 @@ const Store = {
 // ---------------------------------------------------------------------------
 // Small DOM helpers
 // ---------------------------------------------------------------------------
-/** Every element id this module looks up. All of them exist in index.html, so
- *  a typo here is a compile error rather than a null at runtime. */
 export type ElementId =
   | "btn-about"
   | "btn-challenges"
@@ -2475,10 +2474,7 @@ window.addEventListener("resize", () => {
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
-  // Translate the static markup first: everything below reads text that has
-  // already been swapped into the user's language.
-  I18N.apply();
-  // Chat.selfName is the translated "You" unless the messenger knows the name.
+  buildDom();
   if (Chat.selfName == null) Chat.selfName = t("ui.you");
   try {
     await TextureAtlasHelper.load();
