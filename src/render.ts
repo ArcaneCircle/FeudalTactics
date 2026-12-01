@@ -173,6 +173,7 @@ const SPRITES: Record<
   tower_icon: { sheet: "64x55", index: 9, frames: 1 },
   endturn_icon: { sheet: "64x64", index: 5, frames: 1 },
   undo_icon: { sheet: "64x64", index: 6, frames: 1 },
+  skip_icon: { sheet: "64x64", index: 7, frames: 1 },
 };
 
 /** getContext returns null only for a wrong context type or a canvas with no

@@ -173,6 +173,11 @@ function hud(): HTMLElement {
       ),
       el(
         "button",
+        { id: "btn-skip", class: "tool-btn hidden", title: t("hud.skipTurn") },
+        [icon("skip_icon")],
+      ),
+      el(
+        "button",
         { id: "btn-endturn", class: "tool-btn", title: t("hud.endTurn") },
         [icon("endturn_icon")],
       ),

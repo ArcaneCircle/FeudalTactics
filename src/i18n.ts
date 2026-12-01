@@ -41,6 +41,8 @@ const en = {
   "hud.buyPeasant": "Buy peasant (right click / 1)",
   "hud.buyTower": "Buy tower (middle click / 2)",
   "hud.endTurn": "End turn",
+
+  "hud.skipTurn": "Skip enemy turn",
   "hud.spectating": "Spectating",
   "hud.victory": "Victory",
   "hud.defeat": "Defeat",
@@ -232,6 +234,8 @@ export const I18N = (() => {
       "hud.buyPeasant": "Bauern kaufen (Rechtsklick / 1)",
       "hud.buyTower": "Turm kaufen (Mittelklick / 2)",
       "hud.endTurn": "Zug beenden",
+
+      "hud.skipTurn": "Gegnerzug überspringen",
       "hud.spectating": "Zuschauen",
       "hud.victory": "Sieg",
       "hud.defeat": "Niederlage",
@@ -423,6 +427,8 @@ export const I18N = (() => {
       "hud.buyPeasant": "Acheter un paysan (clic droit / 1)",
       "hud.buyTower": "Acheter une tour (clic du milieu / 2)",
       "hud.endTurn": "Terminer le tour",
+
+      "hud.skipTurn": "Passer le tour de l'ennemi",
       "hud.spectating": "En spectateur",
       "hud.victory": "Victoire",
       "hud.defeat": "Défaite",
@@ -609,6 +615,8 @@ export const I18N = (() => {
       "hud.buyPeasant": "Compra un contadino (clic destro / 1)",
       "hud.buyTower": "Compra una torre (clic centrale / 2)",
       "hud.endTurn": "Termina il turno",
+
+      "hud.skipTurn": "Salta il turno del nemico",
       "hud.spectating": "Spettatore",
       "hud.victory": "Vittoria",
       "hud.defeat": "Sconfitta",
@@ -795,6 +803,8 @@ export const I18N = (() => {
       "hud.buyPeasant": "Comprar campesino (clic derecho / 1)",
       "hud.buyTower": "Comprar torre (clic central / 2)",
       "hud.endTurn": "Terminar turno",
+
+      "hud.skipTurn": "Saltar el turno del enemigo",
       "hud.spectating": "Observando",
       "hud.victory": "Victoria",
       "hud.defeat": "Derrota",
@@ -983,6 +993,8 @@ export const I18N = (() => {
       "hud.buyPeasant": "Comprar camponês (clique direito / 1)",
       "hud.buyTower": "Comprar torre (clique do meio / 2)",
       "hud.endTurn": "Terminar turno",
+
+      "hud.skipTurn": "Ignorar o turno do inimigo",
       "hud.spectating": "A assistir",
       "hud.victory": "Vitória",
       "hud.defeat": "Derrota",

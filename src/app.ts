@@ -217,6 +217,7 @@ export type ElementId =
   | "btn-random-seed"
   | "btn-settings"
   | "btn-setup-back"
+  | "btn-skip"
   | "btn-start"
   | "btn-tower"
   | "btn-undo"
@@ -1077,6 +1078,21 @@ const Flow = {
     App.botTimer = setTimeout(step, speed);
   },
 
+  skipEnemyTurn(): void {
+    if (!App.gs || App.botGenerator == null) return;
+    if (App.botTimer) {
+      clearTimeout(App.botTimer);
+      App.botTimer = null;
+    }
+    for (;;) {
+      const r = App.botGenerator.next();
+      if (r.done) break;
+    }
+    App.botGenerator = null;
+    App.enemyRunning = false;
+    Flow.finishEnemyTurn();
+  },
+
   stopEnemyTurn(): void {
     if (App.botTimer) {
       clearTimeout(App.botTimer);
@@ -1775,6 +1791,11 @@ const UI = {
     $("btn-undo").disabled =
       !(active.type === "HUMAN" && App.undoStack.length > 0) ||
       App.enemyRunning;
+    const skipping = App.enemyRunning && !App.spectating;
+    const turnButtons = ["btn-undo", "btn-peasant", "btn-tower"] as const;
+    for (const id of turnButtons) $(id).classList.toggle("gone", skipping);
+    $("btn-endturn").classList.toggle("hidden", skipping);
+    $("btn-skip").classList.toggle("hidden", !skipping);
     UI.updateHand(false);
   },
 
@@ -2433,6 +2454,7 @@ function wireMenu(): void {
   $("btn-peasant").onclick = () => Flow.buyPeasant();
   $("btn-tower").onclick = () => Flow.buyTower();
   $("btn-endturn").onclick = () => Flow.endTurnClick();
+  $("btn-skip").onclick = () => Flow.skipEnemyTurn();
 }
 
 // ---------------------------------------------------------------------------

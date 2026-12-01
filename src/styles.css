@@ -33,6 +33,9 @@ body {
 .hidden {
   display: none !important;
 }
+.gone {
+  visibility: hidden;
+}
 
 /* ---------------- HUD ---------------- */
 #hud {
