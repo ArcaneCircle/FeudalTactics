@@ -22,7 +22,6 @@ and a daily challenge.
 | Undo                                       | arrow-left button                                    | `Ctrl+Z` / `Backspace` |
 | Pan / zoom                                 | drag / pinch or wheel                                | —                      |
 
-
 ## Credits
 
 Sounds are taken from [Unciv](https://github.com/yairm210/unciv).

@@ -1175,9 +1175,7 @@ const Flow = {
       Flow.tryMove({ type: "ACTIVATE_KINGDOM", pos: tile.pos });
     } else if (tile != null) {
       if (gs.heldObject == null) {
-        if (
-          InputValidationHelper.checkPickupObject(gs, player.index, tile)
-        ) {
+        if (InputValidationHelper.checkPickupObject(gs, player.index, tile)) {
           Flow.tryMove({ type: "PICK_UP", pos: tile.pos });
         }
       } else {
