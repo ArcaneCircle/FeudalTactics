@@ -38,7 +38,7 @@ export type UnitContent = Extract<Content, { k: "unit" }>;
 
 export interface Tile {
   pos: HexCoords;
-  player: number | null;
+  player: PlayerIndex | null;
   content: Content | null;
   kingdom: number | null;
   idx: number;
@@ -47,7 +47,7 @@ export interface Tile {
 
 export interface Kingdom {
   id: number;
-  player: number;
+  player: PlayerIndex;
   savings: number;
   tiles: number[];
   tileSet: Set<number>;
@@ -55,8 +55,15 @@ export interface Kingdom {
   wasActiveInCurrentTurn: boolean;
 }
 
+declare const playerBrand: unique symbol;
+export type PlayerIndex = number & { readonly [playerBrand]: "player" };
+export type Seat = number & { readonly [playerBrand]: "seat" };
+
+export const asPlayerIndex = (n: number): PlayerIndex => n as PlayerIndex;
+const asSeat = (n: number): Seat => n as Seat;
+
 export interface GamePlayer {
-  index: number;
+  index: PlayerIndex;
   type: "HUMAN" | "BOT";
   roundOfDefeat: number | null;
 }
@@ -76,7 +83,7 @@ export interface GameStateData {
   players: GamePlayer[];
   winner: number | null;
   winningRound: number | null;
-  playerTurn: number;
+  playerTurn: Seat;
   round: number;
   tiles: Tile[];
   kingdoms: Kingdom[];
@@ -696,7 +703,7 @@ const GameStateHelper = {
     gs.tiles = [];
     gs.kingdoms = [];
     gs.round = 1;
-    gs.playerTurn = 0;
+    gs.playerTurn = asSeat(0);
     gs.activeKingdom = null;
     gs.heldObject = null;
     gs.winner = null;
@@ -899,7 +906,7 @@ const GameStateHelper = {
       for (const nt of HexMapHelper.getNeighborTiles(gs, tile)) {
         if (nt == null || nt.player !== tile.player) continue;
         if (tile.kingdom == null && nt.kingdom == null) {
-          const nk = GameStateHelper.newKingdom(gs, tile.player as number);
+          const nk = GameStateHelper.newKingdom(gs, tile.player as PlayerIndex);
           nk.tiles.push(tile.idx, nt.idx);
           nk.tileSet.add(tile.idx);
           nk.tileSet.add(nt.idx);
@@ -938,7 +945,7 @@ const GameStateHelper = {
     GameStateHelper.prepare(gs);
   },
 
-  newKingdom(gs: GameState, player: number): Kingdom {
+  newKingdom(gs: GameState, player: PlayerIndex): Kingdom {
     const k: Kingdom = {
       id: gs.nextKingdomId++,
       player,
@@ -1339,7 +1346,10 @@ const GameStateHelper = {
     } else {
       // no capital exists --> create a new kingdom starting from one tile
       startTile = gs.tiles[remainingTiles[0]] as Tile;
-      newKingdom = GameStateHelper.newKingdom(gs, startTile.player as number);
+      newKingdom = GameStateHelper.newKingdom(
+        gs,
+        startTile.player as PlayerIndex,
+      );
     }
 
     // expand outwards from startTile to find connected tiles
@@ -1600,10 +1610,10 @@ const GameStateHelper = {
       }
     }
     // next player
-    gs.playerTurn++;
+    gs.playerTurn = asSeat(gs.playerTurn + 1);
     if (gs.playerTurn >= gs.players.length) {
       gs.round++;
-      gs.playerTurn = 0;
+      gs.playerTurn = asSeat(0);
       GameStateHelper.spreadTrees(gs);
     }
     GameStateHelper.progressBlockingObjects(gs, gs.players[gs.playerTurn]);

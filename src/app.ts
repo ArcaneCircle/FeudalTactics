@@ -15,6 +15,7 @@ import {
   HEXTILE_HEIGHT,
   javaRound,
   WIN_LANDMASS_PERCENTAGE,
+  asPlayerIndex,
 } from "./core";
 import type {
   GameState,
@@ -807,7 +808,7 @@ const Flow = {
     const players: GamePlayer[] = [];
     for (let i = 0; i < cfg.playerCount; i++) {
       players.push({
-        index: i,
+        index: asPlayerIndex(i),
         type: (i === cfg.humanIndex ? "HUMAN" : "BOT") as GamePlayer["type"],
         roundOfDefeat: null,
       });
