@@ -2420,7 +2420,7 @@ function wireMenu(): void {
               label: t("dlg.resign.confirm"),
               primary: true,
               action: () => {
-                if (App.gs && App.gs.challengeId)
+                if (App.gs && App.gs.challengeId && App.gs.round > 1)
                   Flow.reportChallengeEnd(false, App.gs.round, true);
                 Flow.stopEnemyTurn();
                 Store.remove("save");
