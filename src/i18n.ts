@@ -96,10 +96,10 @@ const en = {
     "difficulty {difficultyLower}, size {sizeLower}, {players} players, seed {seed}",
   "chat.resultBeat": "{name} beat a challenge in round {round} • {map}",
   "chat.resultLost": "{name} lost a challenge in round {round} • {map}",
-  "chat.resultGaveUp": "{name} gave up a challenge • {map}",
+  "chat.resultGaveUp": "{name} gave up a challenge in round {round} • {map}",
   "chat.resultBeatShort": "{name} beat a challenge in round {round}",
   "chat.resultLostShort": "{name} lost a challenge in round {round}",
-  "chat.resultGaveUpShort": "{name} gave up a challenge",
+  "chat.resultGaveUpShort": "{name} gave up a challenge in round {round}",
   "chat.resultBeatDaily":
     "{name} beat the challenge of the day ({date}) {modeSuffix}",
   "chat.resultLostDaily":
@@ -293,12 +293,14 @@ export const I18N = (() => {
         "{name} hat eine Herausforderung in Runde {round} gewonnen • {map}",
       "chat.resultLost":
         "{name} hat eine Herausforderung in Runde {round} verloren • {map}",
-      "chat.resultGaveUp": "{name} hat eine Herausforderung aufgegeben • {map}",
+      "chat.resultGaveUp":
+        "{name} hat eine Herausforderung in Runde {round} aufgegeben • {map}",
       "chat.resultBeatShort":
         "{name} hat eine Herausforderung in Runde {round} gewonnen",
       "chat.resultLostShort":
         "{name} hat eine Herausforderung in Runde {round} verloren",
-      "chat.resultGaveUpShort": "{name} hat eine Herausforderung aufgegeben",
+      "chat.resultGaveUpShort":
+        "{name} hat eine Herausforderung in Runde {round} aufgegeben",
       "chat.resultBeatDaily":
         "{name} hat die Herausforderung des Tages ({date}) {modeSuffix} gewonnen",
       "chat.resultLostDaily":
@@ -483,10 +485,12 @@ export const I18N = (() => {
         "difficulté {difficultyLower}, taille {sizeLower}, {players} joueurs, graine {seed}",
       "chat.resultBeat": "{name} a gagné un défi à la manche {round} • {map}",
       "chat.resultLost": "{name} a perdu un défi à la manche {round} • {map}",
-      "chat.resultGaveUp": "{name} a abandonné un défi • {map}",
+      "chat.resultGaveUp":
+        "{name} a abandonné un défi à la manche {round} • {map}",
       "chat.resultBeatShort": "{name} a gagné un défi à la manche {round}",
       "chat.resultLostShort": "{name} a perdu un défi à la manche {round}",
-      "chat.resultGaveUpShort": "{name} a abandonné un défi",
+      "chat.resultGaveUpShort":
+        "{name} a abandonné un défi à la manche {round}",
       "chat.resultBeatDaily":
         "{name} a gagné le défi du jour ({date}) {modeSuffix}",
       "chat.resultLostDaily":
@@ -671,10 +675,12 @@ export const I18N = (() => {
         "difficoltà {difficultyLower}, dimensione {sizeLower}, {players} giocatori, seme {seed}",
       "chat.resultBeat": "{name} ha vinto una sfida al round {round} • {map}",
       "chat.resultLost": "{name} ha perso una sfida al round {round} • {map}",
-      "chat.resultGaveUp": "{name} ha abbandonato una sfida • {map}",
+      "chat.resultGaveUp":
+        "{name} ha abbandonato una sfida al round {round} • {map}",
       "chat.resultBeatShort": "{name} ha vinto una sfida al round {round}",
       "chat.resultLostShort": "{name} ha perso una sfida al round {round}",
-      "chat.resultGaveUpShort": "{name} ha abbandonato una sfida",
+      "chat.resultGaveUpShort":
+        "{name} ha abbandonato una sfida al round {round}",
       "chat.resultBeatDaily":
         "{name} ha vinto la sfida del giorno ({date}) {modeSuffix}",
       "chat.resultLostDaily":
@@ -860,10 +866,12 @@ export const I18N = (() => {
       "chat.resultBeat": "{name} ha ganado un reto en la ronda {round} • {map}",
       "chat.resultLost":
         "{name} ha perdido un reto en la ronda {round} • {map}",
-      "chat.resultGaveUp": "{name} ha abandonado un reto • {map}",
+      "chat.resultGaveUp":
+        "{name} ha abandonado un reto en la ronda {round} • {map}",
       "chat.resultBeatShort": "{name} ha ganado un reto en la ronda {round}",
       "chat.resultLostShort": "{name} ha perdido un reto en la ronda {round}",
-      "chat.resultGaveUpShort": "{name} ha abandonado un reto",
+      "chat.resultGaveUpShort":
+        "{name} ha abandonado un reto en la ronda {round}",
       "chat.resultBeatDaily":
         "{name} ha ganado el reto del día ({date}) {modeSuffix}",
       "chat.resultLostDaily":
@@ -1049,10 +1057,12 @@ export const I18N = (() => {
         "dificuldade {difficultyLower}, tamanho {sizeLower}, {players} jogadores, semente {seed}",
       "chat.resultBeat": "{name} ganhou um desafio na ronda {round} • {map}",
       "chat.resultLost": "{name} perdeu um desafio na ronda {round} • {map}",
-      "chat.resultGaveUp": "{name} desistiu de um desafio • {map}",
+      "chat.resultGaveUp":
+        "{name} desistiu de um desafio na ronda {round} • {map}",
       "chat.resultBeatShort": "{name} ganhou um desafio na ronda {round}",
       "chat.resultLostShort": "{name} perdeu um desafio na ronda {round}",
-      "chat.resultGaveUpShort": "{name} desistiu de um desafio",
+      "chat.resultGaveUpShort":
+        "{name} desistiu de um desafio na ronda {round}",
       "chat.resultBeatDaily":
         "{name} ganhou o desafio do dia ({date}) {modeSuffix}",
       "chat.resultLostDaily":
