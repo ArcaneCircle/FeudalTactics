@@ -52,7 +52,7 @@ const Sound = {
       ctx = new AudioContext();
       Sound._musicCtx = ctx;
       Sound._musicGain = ctx.createGain();
-      Sound._musicGain.gain.value = 0.4;
+      Sound._musicGain.gain.value = 0.2;
       Sound._musicGain.connect(ctx.destination);
     }
     if (Sound._musicBuffer == null) {
