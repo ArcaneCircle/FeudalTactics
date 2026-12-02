@@ -322,11 +322,6 @@ function challenges(): HTMLElement {
   return el("div", { id: "challenges", class: "overlay hidden" }, [
     el("div", { class: "panel" }, [
       el("h2", { "data-i18n": "menu.challenges", text: t("menu.challenges") }),
-      el("p", {
-        class: "small",
-        "data-i18n": "list.intro",
-        text: t("list.intro"),
-      }),
       el("div", { id: "challenge-list" }),
       el("div", { class: "setup-buttons" }, [
         el("button", {

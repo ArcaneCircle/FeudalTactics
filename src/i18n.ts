@@ -132,8 +132,6 @@ const en = {
   "over.shareMap": "Share this map",
   "over.newGame": "New game",
   "over.mainMenu": "Main menu",
-  "list.intro":
-    "Maps shared in this chat. Play the exact same island and settings. Your best result is sent back to the chat.",
   "list.empty":
     "No challenges yet. Start a game and use the menu button during the game to share it to the chat!",
   "list.yourBestWin": "Your best: victory in round {round}",
@@ -323,8 +321,6 @@ export const I18N = (() => {
       "over.shareMap": "Diese Karte teilen",
       "over.newGame": "Neues Spiel",
       "over.mainMenu": "Hauptmenü",
-      "list.intro":
-        "In diesem Chat geteilte Karten. Spiele dieselbe Insel mit denselben Einstellungen. Dein bestes Ergebnis geht zurück in den Chat.",
       "list.empty":
         "Noch keine Herausforderungen. Starte ein Spiel und teile es über den Menü-Button während des Spiels in den Chat!",
       "list.yourBestWin": "Dein Bestes: Sieg in Runde {round}",
@@ -502,8 +498,6 @@ export const I18N = (() => {
       "over.shareMap": "Partager cette carte",
       "over.newGame": "Nouvelle partie",
       "over.mainMenu": "Menu principal",
-      "list.intro":
-        "Cartes partagées dans cette discussion. Joue exactement la même île et les mêmes réglages. Ton meilleur résultat sera renvoyé dans la discussion.",
       "list.empty":
         "Aucun défi pour l'instant. Lance une partie et utilise le bouton du menu pendant la partie pour la partager dans la discussion !",
       "list.yourBestWin": "Ton meilleur : victoire à la manche {round}",
@@ -681,8 +675,6 @@ export const I18N = (() => {
       "over.shareMap": "Condividi questa mappa",
       "over.newGame": "Nuova partita",
       "over.mainMenu": "Menu principale",
-      "list.intro":
-        "Mappe condivise in questa chat. Gioca la stessa isola e le stesse impostazioni. Il tuo miglior risultato torna nella chat.",
       "list.empty":
         "Ancora nessuna sfida. Inizia una partita e usa il pulsante del menu durante il gioco per condividerla nella chat!",
       "list.yourBestWin": "Il tuo meglio: vittoria al round {round}",
@@ -862,8 +854,6 @@ export const I18N = (() => {
       "over.shareMap": "Compartir este mapa",
       "over.newGame": "Nueva partida",
       "over.mainMenu": "Menú principal",
-      "list.intro":
-        "Mapas compartidos en este chat. Juega exactamente la misma isla y los mismos ajustes. Tu mejor resultado se envía de vuelta al chat.",
       "list.empty":
         "Aún no hay retos. ¡Empieza una partida y usa el botón del menú durante el juego para compartirla en el chat!",
       "list.yourBestWin": "Tu mejor: victoria en la ronda {round}",
@@ -1041,8 +1031,6 @@ export const I18N = (() => {
       "over.shareMap": "Partilhar este mapa",
       "over.newGame": "Novo jogo",
       "over.mainMenu": "Menu principal",
-      "list.intro":
-        "Mapas partilhados neste chat. Joga exatamente a mesma ilha e as mesmas definições. O teu melhor resultado volta para o chat.",
       "list.empty":
         "Ainda não há desafios. Começa um jogo e usa o botão do menu durante o jogo para o partilhar no chat!",
       "list.yourBestWin": "O teu melhor: vitória na ronda {round}",
