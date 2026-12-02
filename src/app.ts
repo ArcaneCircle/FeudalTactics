@@ -660,6 +660,7 @@ const Chat = {
       return t("chat.result" + key + "Daily", {
         name: Chat.name(),
         date: Daily.label(day),
+        round,
         modeSuffix,
       }).replace(/\s+$/, "");
     }

@@ -92,11 +92,11 @@ const en = {
   "chat.resultLostShort": "{name} lost a challenge in round {round}",
   "chat.resultGaveUpShort": "{name} gave up a challenge in round {round}",
   "chat.resultBeatDaily":
-    "{name} beat the challenge of the day ({date}) {modeSuffix}",
+    "{name} beat the challenge of the day ({date}) in round {round} {modeSuffix}",
   "chat.resultLostDaily":
-    "{name} lost the challenge of the day ({date}) {modeSuffix}",
+    "{name} lost the challenge of the day ({date}) in round {round} {modeSuffix}",
   "chat.resultGaveUpDaily":
-    "{name} gave up the challenge of the day ({date}) {modeSuffix}",
+    "{name} gave up the challenge of the day ({date}) in round {round} {modeSuffix}",
 
   "toast.sendFailed": "Could not send update.",
   "toast.colorNotOccupied":
@@ -281,11 +281,11 @@ export const I18N = (() => {
       "chat.resultGaveUpShort":
         "{name} hat eine Herausforderung in Runde {round} aufgegeben",
       "chat.resultBeatDaily":
-        "{name} hat die Herausforderung des Tages ({date}) {modeSuffix} gewonnen",
+        "{name} hat die Herausforderung des Tages ({date}) in Runde {round} {modeSuffix} gewonnen",
       "chat.resultLostDaily":
-        "{name} hat die Herausforderung des Tages ({date}) {modeSuffix} verloren",
+        "{name} hat die Herausforderung des Tages ({date}) in Runde {round} {modeSuffix} verloren",
       "chat.resultGaveUpDaily":
-        "{name} hat die Herausforderung des Tages ({date}) {modeSuffix} aufgegeben",
+        "{name} hat die Herausforderung des Tages ({date}) in Runde {round} {modeSuffix} aufgegeben",
 
       "toast.sendFailed": "Die Nachricht konnte nicht gesendet werden.",
       "toast.colorNotOccupied":
@@ -459,11 +459,11 @@ export const I18N = (() => {
       "chat.resultGaveUpShort":
         "{name} a abandonné un défi à la manche {round}",
       "chat.resultBeatDaily":
-        "{name} a gagné le défi du jour ({date}) {modeSuffix}",
+        "{name} a gagné le défi du jour ({date}) à la manche {round} {modeSuffix}",
       "chat.resultLostDaily":
-        "{name} a perdu le défi du jour ({date}) {modeSuffix}",
+        "{name} a perdu le défi du jour ({date}) à la manche {round} {modeSuffix}",
       "chat.resultGaveUpDaily":
-        "{name} a abandonné le défi du jour ({date}) {modeSuffix}",
+        "{name} a abandonné le défi du jour ({date}) à la manche {round} {modeSuffix}",
 
       "toast.sendFailed": "Impossible d'envoyer la mise à jour.",
       "toast.colorNotOccupied":
@@ -637,11 +637,11 @@ export const I18N = (() => {
       "chat.resultGaveUpShort":
         "{name} ha abbandonato una sfida al round {round}",
       "chat.resultBeatDaily":
-        "{name} ha vinto la sfida del giorno ({date}) {modeSuffix}",
+        "{name} ha vinto la sfida del giorno ({date}) al round {round} {modeSuffix}",
       "chat.resultLostDaily":
-        "{name} ha perso la sfida del giorno ({date}) {modeSuffix}",
+        "{name} ha perso la sfida del giorno ({date}) al round {round} {modeSuffix}",
       "chat.resultGaveUpDaily":
-        "{name} ha abbandonato la sfida del giorno ({date}) {modeSuffix}",
+        "{name} ha abbandonato la sfida del giorno ({date}) al round {round} {modeSuffix}",
 
       "toast.sendFailed": "Impossibile inviare l'aggiornamento.",
       "toast.colorNotOccupied":
@@ -816,11 +816,11 @@ export const I18N = (() => {
       "chat.resultGaveUpShort":
         "{name} ha abandonado un reto en la ronda {round}",
       "chat.resultBeatDaily":
-        "{name} ha ganado el reto del día ({date}) {modeSuffix}",
+        "{name} ha ganado el reto del día ({date}) en la ronda {round} {modeSuffix}",
       "chat.resultLostDaily":
-        "{name} ha perdido el reto del día ({date}) {modeSuffix}",
+        "{name} ha perdido el reto del día ({date}) en la ronda {round} {modeSuffix}",
       "chat.resultGaveUpDaily":
-        "{name} ha abandonado el reto del día ({date}) {modeSuffix}",
+        "{name} ha abandonado el reto del día ({date}) en la ronda {round} {modeSuffix}",
 
       "toast.sendFailed": "No se pudo enviar la actualización.",
       "toast.colorNotOccupied":
@@ -995,11 +995,11 @@ export const I18N = (() => {
       "chat.resultGaveUpShort":
         "{name} desistiu de um desafio na ronda {round}",
       "chat.resultBeatDaily":
-        "{name} ganhou o desafio do dia ({date}) {modeSuffix}",
+        "{name} ganhou o desafio do dia ({date}) na ronda {round} {modeSuffix}",
       "chat.resultLostDaily":
-        "{name} perdeu o desafio do dia ({date}) {modeSuffix}",
+        "{name} perdeu o desafio do dia ({date}) na ronda {round} {modeSuffix}",
       "chat.resultGaveUpDaily":
-        "{name} desistiu do desafio do dia ({date}) {modeSuffix}",
+        "{name} desistiu do desafio do dia ({date}) na ronda {round} {modeSuffix}",
 
       "toast.sendFailed": "Não foi possível enviar a atualização.",
       "toast.colorNotOccupied":
