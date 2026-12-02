@@ -2599,13 +2599,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     },
     true,
   );
+
+  const playMusic = () => {
+      if ($("hud").classList.contains("hidden")) Sound.playMusic();
+  };
   window.addEventListener(
     "pointerdown",
-    () => {
-      if ($("hud").classList.contains("hidden")) Sound.playMusic();
-    },
+    playMusic,
     true,
   );
+  playMusic();
+
   Setup.init();
   wireMenu();
   Chat.init();
