@@ -1,7 +1,7 @@
 export type Lang = "en" | "de" | "fr" | "it" | "es" | "pt";
 
 const en = {
-  "menu.tagline": "Medieval strategy. Conquer the island.",
+  "menu.tagline": "Conquer the island",
   "menu.newGame": "New Game",
   "menu.daily": "Challenge of the Day",
   "menu.challenges": "Challenges",
@@ -114,8 +114,7 @@ const en = {
   "dlg.endTurn.yes": "Yes, end turn",
   "dlg.endTurn.keep": "Keep playing",
   "dlg.menu.share": "Share challenge to chat",
-  "dlg.menu.resign": "Back to menu",
-  "dlg.menu.close": "Close menu",
+  "dlg.menu.resign": "Resign",
   "dlg.resign.title": "Resign?",
   "dlg.resign.text": "Your progress will be lost. Are you sure?",
   "dlg.resign.confirm": "Resign",
@@ -184,7 +183,7 @@ export const I18N = (() => {
   const DICTS: Record<Lang, Dict> = {
     en,
     de: {
-      "menu.tagline": "Mittelalterliche Strategie. Erobere die Insel.",
+      "menu.tagline": "Erobere die Insel",
       "menu.newGame": "Neues Spiel",
       "menu.daily": "Herausforderung des Tages",
       "menu.challenges": "Herausforderungen",
@@ -305,8 +304,7 @@ export const I18N = (() => {
       "dlg.endTurn.yes": "Ja, Zug beenden",
       "dlg.endTurn.keep": "Weiterspielen",
       "dlg.menu.share": "Herausforderung in den Chat teilen",
-      "dlg.menu.resign": "Zurück zum Menü",
-      "dlg.menu.close": "Menü schließen",
+      "dlg.menu.resign": "Aufgeben",
       "dlg.resign.title": "Aufgeben?",
       "dlg.resign.text": "Dein Fortschritt geht verloren. Bist du sicher?",
       "dlg.resign.confirm": "Aufgeben",
@@ -369,7 +367,7 @@ export const I18N = (() => {
     },
 
     fr: {
-      "menu.tagline": "Stratégie médiévale. Conquiers l'île.",
+      "menu.tagline": "Conquiers l'île",
       "menu.newGame": "Nouvelle partie",
       "menu.daily": "Défi du jour",
       "menu.challenges": "Défis",
@@ -485,8 +483,7 @@ export const I18N = (() => {
       "dlg.endTurn.yes": "Oui, terminer le tour",
       "dlg.endTurn.keep": "Continuer à jouer",
       "dlg.menu.share": "Partager le défi dans la discussion",
-      "dlg.menu.resign": "Retour au menu",
-      "dlg.menu.close": "Fermer le menu",
+      "dlg.menu.resign": "Abandonner",
       "dlg.resign.title": "Abandonner ?",
       "dlg.resign.text": "Ta progression sera perdue. Es-tu sûr ?",
       "dlg.resign.confirm": "Abandonner",
@@ -549,7 +546,7 @@ export const I18N = (() => {
     },
 
     it: {
-      "menu.tagline": "Strategia medievale. Conquista l'isola.",
+      "menu.tagline": "Conquista l'isola",
       "menu.newGame": "Nuova partita",
       "menu.daily": "Sfida del giorno",
       "menu.challenges": "Sfide",
@@ -665,8 +662,7 @@ export const I18N = (() => {
       "dlg.endTurn.yes": "Sì, termina il turno",
       "dlg.endTurn.keep": "Continua a giocare",
       "dlg.menu.share": "Condividi la sfida nella chat",
-      "dlg.menu.resign": "Torna al menu",
-      "dlg.menu.close": "Chiudi il menu",
+      "dlg.menu.resign": "Abbandona",
       "dlg.resign.title": "Abbandonare?",
       "dlg.resign.text": "I tuoi progressi andranno persi. Sei sicuro?",
       "dlg.resign.confirm": "Abbandona",
@@ -729,7 +725,7 @@ export const I18N = (() => {
     },
 
     es: {
-      "menu.tagline": "Estrategia medieval. Conquista la isla.",
+      "menu.tagline": "Conquista la isla",
       "menu.newGame": "Nueva partida",
       "menu.daily": "Reto del día",
       "menu.challenges": "Retos",
@@ -846,8 +842,7 @@ export const I18N = (() => {
       "dlg.endTurn.yes": "Sí, terminar turno",
       "dlg.endTurn.keep": "Seguir jugando",
       "dlg.menu.share": "Compartir reto en el chat",
-      "dlg.menu.resign": "Volver al menú",
-      "dlg.menu.close": "Cerrar el menú",
+      "dlg.menu.resign": "Abandonar",
       "dlg.resign.title": "¿Abandonar?",
       "dlg.resign.text": "Perderás tu progreso. ¿Seguro?",
       "dlg.resign.confirm": "Abandonar",
@@ -911,7 +906,7 @@ export const I18N = (() => {
     },
 
     pt: {
-      "menu.tagline": "Estratégia medieval. Conquista a ilha.",
+      "menu.tagline": "Conquista a ilha",
       "menu.newGame": "Novo jogo",
       "menu.daily": "Desafio do dia",
       "menu.challenges": "Desafios",
@@ -1027,8 +1022,7 @@ export const I18N = (() => {
       "dlg.endTurn.yes": "Sim, terminar turno",
       "dlg.endTurn.keep": "Continuar a jogar",
       "dlg.menu.share": "Partilhar desafio no chat",
-      "dlg.menu.resign": "Voltar ao menu",
-      "dlg.menu.close": "Fechar o menu",
+      "dlg.menu.resign": "Desistir",
       "dlg.resign.title": "Desistir?",
       "dlg.resign.text": "O teu progresso perde-se. Tens a certeza?",
       "dlg.resign.confirm": "Desistir",

@@ -473,6 +473,18 @@ h2 {
   --face-top: #b8352c;
   --face-bottom: #8a221a;
 }
+.big-btn[disabled] {
+  --rim: #2a3550;
+  --face-top: #131c31;
+  --face-bottom: #0e1526;
+  color: #6c7896;
+  text-shadow: none;
+  cursor: default;
+  filter: drop-shadow(0 2px 0 rgba(10, 19, 40, 0.55));
+}
+.big-btn[disabled]:active {
+  transform: none;
+}
 .badge {
   background: #f0a81e;
   color: #222;

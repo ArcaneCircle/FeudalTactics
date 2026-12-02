@@ -2490,7 +2490,7 @@ function wireMenu(): void {
         },
       },
       {
-        label: t("dlg.menu.close"),
+        label: t("ui.back"),
         subtle: true,
         action: () => {},
       },
