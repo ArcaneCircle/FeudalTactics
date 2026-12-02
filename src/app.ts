@@ -851,6 +851,7 @@ const Flow = {
     // The chosen colour lives in Setup.values.humanIndex (set by renderColors).
     // This used to read a `data-selected` attribute that nothing ever wrote, so
     // the picked colour was silently ignored and player 1 was always used.
+    Setup.clampHumanIndex();
     const humanIndex = Setup.values.humanIndex | 0;
     const count = parseInt(Setup.values.numbots, 10) + 1;
     if (humanIndex >= count) {
@@ -1485,7 +1486,16 @@ const Setup = {
   >,
   locked: false, // true while the challenge of the day is open
 
+  clampHumanIndex(): void {
+    const count = parseInt(Setup.values.numbots, 10) + 1;
+    if (Setup.values.humanIndex >= count) {
+      Setup.values.humanIndex = 0;
+      Store.set("setup", Setup.values);
+    }
+  },
+
   showValues(): void {
+    Setup.clampHumanIndex();
     for (const key of Object.keys(Setup.PICKERS) as PickerKey[]) {
       const spec = Setup.PICKERS[key];
       $(key).textContent = spec.label(String(Setup.values[key]));
