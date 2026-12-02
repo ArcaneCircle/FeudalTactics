@@ -10,6 +10,7 @@ import {
   HexMapHelper,
   GameStateHelper,
   InputValidationHelper,
+  UNITS,
 } from "./core";
 import type { Content, HexCoords, GameState, Tile } from "./core";
 import sheet16 from "@assets/sheets/16x16.png";
@@ -156,6 +157,7 @@ const SPRITES: Record<
   knight: { sheet: "64x55", index: 4, frames: 2 },
   baron: { sheet: "64x55", index: 6, frames: 2 },
   capital: { sheet: "64x55", index: 8, frames: 1 },
+  capital_flag: { sheet: "64x55", index: 13, frames: 1 },
   tower: { sheet: "64x55", index: 9, frames: 1 },
   gravestone: { sheet: "64x55", index: 10, frames: 1 },
   tree: { sheet: "64x55", index: 11, frames: 1 },
@@ -210,7 +212,7 @@ const TextureAtlasHelper = {
     return Object.keys(SHEETS).every((n) => this.images[n] != null);
   },
 
-  regionNameForContent(content: Content): string {
+  regionNameForContent(content: Content, canBuy = false): string {
     switch (content.k) {
       case "unit":
         return {
@@ -220,7 +222,7 @@ const TextureAtlasHelper = {
           BARON: "baron",
         }[content.t];
       case "capital":
-        return "capital";
+        return canBuy ? "capital_flag" : "capital";
       case "tree":
         return "tree";
       case "palm":
@@ -984,8 +986,7 @@ const GameStateConverter = {
           drawTile,
           content,
         );
-        const isCapital = content.k === "capital";
-        const name = TextureAtlasHelper.regionNameForContent(content);
+        const name = TextureAtlasHelper.regionNameForContent(content, animate);
         const pos = {
           x: mapCoords.x - HEX_OUTER_RADIUS,
           y: mapCoords.y - HEX_OUTER_RADIUS,
@@ -1041,8 +1042,11 @@ const GameStateConverter = {
     const kingdom = gs.kingdomById.get(tile.kingdom);
     if (kingdom == null || kingdom.player !== gs.players[gs.playerTurn].index)
       return false;
+    const player = gs.players.find((p) => p.index === kingdom.player);
+    if (player == null || player.type !== "HUMAN") return false;
     if (content.k === "unit" && content.canAct) return true;
-    if (content.k === "capital" && kingdom.savings > 10) return true;
+    if (content.k === "capital" && kingdom.savings >= UNITS.PEASANT.cost)
+      return true;
     return false;
   },
 
