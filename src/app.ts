@@ -133,7 +133,6 @@ const App = {
     showEnemyTurns: true,
     enemySpeed: 300,
     warnForgotten: true,
-    autoEnd: false,
   },
   challengeReported: false,
   spectating: false,
@@ -724,7 +723,6 @@ const Flow = {
     App.prefs.showEnemyTurns = $input("pref-show-enemy-turns").checked;
     App.prefs.enemySpeed = parseInt($select("pref-enemy-speed").value, 10);
     App.prefs.warnForgotten = $input("pref-warn-forgotten").checked;
-    App.prefs.autoEnd = $input("pref-auto-end").checked;
     Store.set("prefs", App.prefs);
   },
 
@@ -734,7 +732,6 @@ const Flow = {
     $input("pref-show-enemy-turns").checked = App.prefs.showEnemyTurns;
     $select("pref-enemy-speed").value = String(App.prefs.enemySpeed);
     $input("pref-warn-forgotten").checked = App.prefs.warnForgotten;
-    $input("pref-auto-end").checked = App.prefs.autoEnd;
   },
 
   setupFromConfig(cfg: SetupConfig): GameState {
@@ -1222,10 +1219,7 @@ const Flow = {
     App.pendingMoveTimer = setTimeout(() => {
       if (!App.gs || !Flow.activeIsHuman() || App.enemyRunning) return;
       if (App.gs.heldObject != null) return;
-      if (Flow.allMovesDone()) {
-        if (App.prefs.autoEnd) Flow.endTurn(true);
-        else UI.showHint(t("hud.allMovesDone"));
-      }
+      if (Flow.allMovesDone()) UI.showHint(t("hud.allMovesDone"));
     }, 500);
   },
 
@@ -1286,15 +1280,15 @@ const Flow = {
       : null;
     if (forgotten != null) {
       dialog(t("dlg.endTurn.title"), t("dlg.endTurn.text"), [
-        { label: t("dlg.endTurn.yes"), action: () => Flow.endTurn(false) },
+        { label: t("dlg.endTurn.yes"), action: () => Flow.endTurn() },
         { label: t("dlg.endTurn.keep"), subtle: true },
       ]);
       return;
     }
-    Flow.endTurn(false);
+    Flow.endTurn();
   },
 
-  endTurn(auto?: boolean): void {
+  endTurn(): void {
     if (!App.gs) return;
     Flow.clearUndo();
     GameStateHelper.endTurn(App.gs);
@@ -2441,7 +2435,6 @@ function wireMenu(): void {
     "pref-show-enemy-turns",
     "pref-enemy-speed",
     "pref-warn-forgotten",
-    "pref-auto-end",
   ]) {
     $opt(id)?.addEventListener("change", () => Flow.prefsFromSettings());
   }

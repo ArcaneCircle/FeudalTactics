@@ -23,7 +23,6 @@ const en = {
   "settings.showEnemyTurns": "Show enemy turns",
   "settings.enemySpeed": "Enemy turn speed",
   "settings.warnForgotten": "Warn about forgotten kingdoms",
-  "settings.autoEnd": "Auto-end turn when all units have acted",
 
   "about.p1":
     "A port of <b>Feudal Tactics</b>, the medieval strategy game by Sesu8642 inspired by Sean O'Connor's <i>Slay</i>. The rules, map generation and enemy AI come from the original GPL-3.0-or-later Java source, reimplemented to run in a browser.",
@@ -207,8 +206,6 @@ export const I18N = (() => {
       "settings.showEnemyTurns": "Gegnerzüge anzeigen",
       "settings.enemySpeed": "Geschwindigkeit der Gegnerzüge",
       "settings.warnForgotten": "Vor vergessenen Königreichen warnen",
-      "settings.autoEnd":
-        "Zug automatisch beenden, wenn alle Einheiten gehandelt haben",
 
       "about.p1":
         "Eine Umsetzung von <b>Feudal Tactics</b>, dem mittelalterlichen Strategiespiel von Sesu8642 mit Anleihen bei Sean O'Connors <i>Slay</i>. Spielregeln, Kartengenerierung und gegnerische KI stammen aus dem ursprünglichen Java-Quellcode unter GPL-3.0-or-later und wurden für den Browser neu umgesetzt.",
@@ -394,8 +391,6 @@ export const I18N = (() => {
       "settings.showEnemyTurns": "Afficher les tours de l'ennemi",
       "settings.enemySpeed": "Vitesse des tours de l'ennemi",
       "settings.warnForgotten": "Avertir des royaumes oubliés",
-      "settings.autoEnd":
-        "Terminer le tour automatiquement quand toutes les unités ont agi",
 
       "about.p1":
         "Une adaptation de <b>Feudal Tactics</b>, le jeu de stratégie médiéval de Sesu8642 inspiré de <i>Slay</i> de Sean O'Connor. Les règles, la génération des cartes et l'IA ennemie proviennent du code source Java original sous GPL-3.0-or-later et ont été réécrites pour fonctionner dans un navigateur.",
@@ -576,8 +571,6 @@ export const I18N = (() => {
       "settings.showEnemyTurns": "Mostra i turni del nemico",
       "settings.enemySpeed": "Velocità dei turni del nemico",
       "settings.warnForgotten": "Avvisa dei regni dimenticati",
-      "settings.autoEnd":
-        "Termina il turno automaticamente quando tutte le unità hanno agito",
 
       "about.p1":
         "Un adattamento di <b>Feudal Tactics</b>, il gioco di strategia medievale di Sesu8642 ispirato a <i>Slay</i> di Sean O'Connor. Regole, generazione delle mappe e IA nemica provengono dal codice sorgente Java originale sotto GPL-3.0-or-later e sono state riscritte per il browser.",
@@ -758,8 +751,6 @@ export const I18N = (() => {
       "settings.showEnemyTurns": "Mostrar los turnos del enemigo",
       "settings.enemySpeed": "Velocidad de los turnos del enemigo",
       "settings.warnForgotten": "Avisar de reinos olvidados",
-      "settings.autoEnd":
-        "Terminar el turno automáticamente cuando todas las unidades hayan actuado",
 
       "about.p1":
         "Una adaptación de <b>Feudal Tactics</b>, el juego de estrategia medieval de Sesu8642 inspirado en <i>Slay</i> de Sean O'Connor. Las reglas, la generación de mapas y la IA enemiga provienen del código fuente Java original bajo GPL-3.0-or-later y se han reescrito para funcionar en el navegador.",
@@ -942,8 +933,6 @@ export const I18N = (() => {
       "settings.showEnemyTurns": "Mostrar os turnos do inimigo",
       "settings.enemySpeed": "Velocidade dos turnos do inimigo",
       "settings.warnForgotten": "Avisar de reinos esquecidos",
-      "settings.autoEnd":
-        "Terminar o turno automaticamente quando todas as unidades tiverem agido",
 
       "about.p1":
         "Uma adaptação de <b>Feudal Tactics</b>, o jogo de estratégia medieval de Sesu8642 inspirado em <i>Slay</i>, de Sean O'Connor. As regras, a geração de mapas e a IA inimiga vêm do código-fonte Java original sob GPL-3.0-or-later e foram reescritas para funcionar no navegador.",

@@ -196,10 +196,6 @@ function settingsPanel(): HTMLElement {
         checked: true,
       }),
     ),
-    row(
-      "settings.autoEnd",
-      el("input", { type: "checkbox", id: "pref-auto-end" }),
-    ),
     el("button", {
       class: "big-btn",
       "data-back": "menu-main",
