@@ -253,7 +253,6 @@ export type ElementId =
   | "seed-input"
   | "seed-row"
   | "setup"
-  | "setup-challenge-note"
   | "setup-color"
   | "setup-title"
   | "toast"
@@ -320,6 +319,8 @@ const OVERLAYS = [
   "gameover",
 ] as const;
 type OverlayId = (typeof OVERLAYS)[number];
+
+const DAILY_HIDDEN: ElementId[] = ["mapsize", "density", "numbots"];
 
 function showOverlayOnly(id: OverlayId): void {
   for (const o of OVERLAYS) {
@@ -1587,7 +1588,9 @@ const Setup = {
     // a different game from everyone else's.
     Setup.locked = !!on;
     const daily = on === "daily";
-    $("seed-row").classList.toggle("hidden", daily);
+    $("seed-row").classList.toggle("hidden", !!on);
+    for (const id of DAILY_HIDDEN)
+      $opt(id)?.closest(".setup-row")?.classList.toggle("hidden", daily);
     // difficulty is the one control a daily leaves editable, so it is handled
     // separately: locking is not additive, a previous lock must be undone
     const free = daily ? "difficulty" : null;
@@ -1617,28 +1620,11 @@ const Setup = {
     // itself, not a boolean, so it knows what to leave editable.
     Setup.lock(on);
     const title = $("setup-title");
-    // A link may open another day than today's, so name the day it really is.
-    const dailyDay =
-      on === "daily" && Setup.challenge
-        ? Daily.dateOf(Setup.challenge.cfg.seed)
-        : null;
     if (title) {
       title.textContent =
-        on === "daily"
-          ? dailyDay && dailyDay !== Daily.key()
-            ? t("menu.daily") + " · " + Daily.label(dailyDay)
-            : t("menu.daily")
+        on && Setup.challenge
+          ? mapTitle(Setup.challenge.cfg as ChallengeMeta)
           : t("menu.newGame");
-    }
-    const banner = $("setup-challenge-note");
-    banner.classList.toggle("hidden", !on);
-    if (on === "daily") {
-      banner.innerHTML =
-        dailyDay && dailyDay !== Daily.key()
-          ? t("setup.pastDailyNote", { date: Daily.label(dailyDay) })
-          : t("setup.dailyNote");
-    } else if (on) {
-      banner.innerHTML = t("setup.sharedNote");
     }
     $("btn-start").textContent = on
       ? t("setup.startChallenge")
@@ -2587,7 +2573,7 @@ function resize(): void {
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   const w = window.innerWidth;
   const h = window.innerHeight;
-  (App.renderer as MapRenderer).resize(w, h, dpr);
+  App.renderer?.resize(w, h, dpr);
 }
 
 // Port of IngameScreen.centerMap + MapRenderer.placeCameraForFullMapView.

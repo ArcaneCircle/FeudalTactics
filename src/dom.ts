@@ -284,7 +284,6 @@ function setup(): HTMLElement {
         "data-i18n": "menu.newGame",
         text: t("menu.newGame"),
       }),
-      el("p", { id: "setup-challenge-note", class: "challenge-note hidden" }),
       setupRow("setup.color", colorValue()),
       setupRow("setup.difficulty", valueBtn("difficulty")),
       setupRow("setup.mapsize", valueBtn("mapsize")),

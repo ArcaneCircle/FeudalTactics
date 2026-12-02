@@ -64,12 +64,6 @@ const en = {
   "setup.startChallenge": "Start challenge",
   "setup.randomSeed": "Generate a random seed",
   "setup.player": "Player {n}",
-  "setup.dailyNote":
-    "Challenge of the day — one map for everyone today. You may pick the <strong>difficulty</strong>; it is shown with your result. Press <strong>Start challenge</strong> to play it.",
-  "setup.pastDailyNote":
-    "Challenge of the day ({date}) — a past day, still the same map for everyone. You may pick the <strong>difficulty</strong>; it is shown with your result. Press <strong>Start challenge</strong> to play it.",
-  "setup.sharedNote":
-    "Shared challenge — these are the settings from the chat. Press <strong>Start challenge</strong> to play the identical map; your result goes back to the chat.",
 
   "diff.LEVEL_1": "Easy",
   "diff.LEVEL_2": "Medium",
@@ -256,12 +250,6 @@ export const I18N = (() => {
       "setup.startChallenge": "Herausforderung starten",
       "setup.randomSeed": "Zufälligen Seed erzeugen",
       "setup.player": "Spieler {n}",
-      "setup.dailyNote":
-        "Herausforderung des Tages — eine Karte für alle heute. Du darfst die <strong>Schwierigkeit</strong> wählen; sie wird mit deinem Ergebnis angezeigt. Drücke <strong>Herausforderung starten</strong>, um sie zu spielen.",
-      "setup.pastDailyNote":
-        "Herausforderung des Tages ({date}) — ein vergangener Tag, aber dieselbe Karte für alle. Du darfst die <strong>Schwierigkeit</strong> wählen; sie wird mit deinem Ergebnis angezeigt. Drücke <strong>Herausforderung starten</strong>, um sie zu spielen.",
-      "setup.sharedNote":
-        "Geteilte Herausforderung — das sind die Einstellungen aus dem Chat. Drücke <strong>Herausforderung starten</strong>, um die identische Karte zu spielen; dein Ergebnis geht zurück in den Chat.",
 
       "diff.LEVEL_1": "Leicht",
       "diff.LEVEL_2": "Mittel",
@@ -449,12 +437,6 @@ export const I18N = (() => {
       "setup.startChallenge": "Lancer le défi",
       "setup.randomSeed": "Générer une graine aléatoire",
       "setup.player": "Joueur {n}",
-      "setup.dailyNote":
-        "Défi du jour — une seule carte pour tout le monde aujourd'hui. Tu peux choisir la <strong>difficulté</strong> ; elle apparaîtra avec ton résultat. Appuie sur <strong>Lancer le défi</strong> pour jouer.",
-      "setup.pastDailyNote":
-        "Défi du jour ({date}) — un jour passé, mais toujours la même carte pour tout le monde. Tu peux choisir la <strong>difficulté</strong> ; elle apparaîtra avec ton résultat. Appuie sur <strong>Lancer le défi</strong> pour jouer.",
-      "setup.sharedNote":
-        "Défi partagé — voici les réglages de la discussion. Appuie sur <strong>Lancer le défi</strong> pour jouer la carte identique ; ton résultat sera renvoyé dans la discussion.",
 
       "diff.LEVEL_1": "Facile",
       "diff.LEVEL_2": "Moyen",
@@ -637,12 +619,6 @@ export const I18N = (() => {
       "setup.startChallenge": "Inizia la sfida",
       "setup.randomSeed": "Genera un seme casuale",
       "setup.player": "Giocatore {n}",
-      "setup.dailyNote":
-        "Sfida del giorno — una sola mappa per tutti oggi. Puoi scegliere la <strong>difficoltà</strong>; verrà mostrata con il tuo risultato. Premi <strong>Inizia la sfida</strong> per giocarla.",
-      "setup.pastDailyNote":
-        "Sfida del giorno ({date}) — un giorno passato, ma sempre la stessa mappa per tutti. Puoi scegliere la <strong>difficoltà</strong>; verrà mostrata con il tuo risultato. Premi <strong>Inizia la sfida</strong> per giocarla.",
-      "setup.sharedNote":
-        "Sfida condivisa — queste sono le impostazioni dalla chat. Premi <strong>Inizia la sfida</strong> per giocare la mappa identica; il tuo risultato tornerà nella chat.",
 
       "diff.LEVEL_1": "Facile",
       "diff.LEVEL_2": "Medio",
@@ -825,12 +801,6 @@ export const I18N = (() => {
       "setup.startChallenge": "Empezar reto",
       "setup.randomSeed": "Generar una semilla aleatoria",
       "setup.player": "Jugador {n}",
-      "setup.dailyNote":
-        "Reto del día — un solo mapa para todos hoy. Puedes elegir la <strong>dificultad</strong>; se mostrará con tu resultado. Pulsa <strong>Empezar reto</strong> para jugarlo.",
-      "setup.pastDailyNote":
-        "Reto del día ({date}) — un día pasado, pero el mismo mapa para todos. Puedes elegir la <strong>dificultad</strong>; se mostrará con tu resultado. Pulsa <strong>Empezar reto</strong> para jugarlo.",
-      "setup.sharedNote":
-        "Reto compartido — estos son los ajustes del chat. Pulsa <strong>Empezar reto</strong> para jugar el mapa idéntico; tu resultado volverá al chat.",
 
       "diff.LEVEL_1": "Fácil",
       "diff.LEVEL_2": "Medio",
@@ -1015,12 +985,6 @@ export const I18N = (() => {
       "setup.startChallenge": "Começar desafio",
       "setup.randomSeed": "Gerar uma semente aleatória",
       "setup.player": "Jogador {n}",
-      "setup.dailyNote":
-        "Desafio do dia — um só mapa para todos hoje. Podes escolher a <strong>dificuldade</strong>; ela aparece com o teu resultado. Carrega em <strong>Começar desafio</strong> para o jogar.",
-      "setup.pastDailyNote":
-        "Desafio do dia ({date}) — um dia passado, mas o mesmo mapa para todos. Podes escolher a <strong>dificuldade</strong>; ela aparece com o teu resultado. Carrega em <strong>Começar desafio</strong> para o jogar.",
-      "setup.sharedNote":
-        "Desafio partilhado — estas são as definições do chat. Carrega em <strong>Começar desafio</strong> para jogar o mapa idêntico; o teu resultado volta para o chat.",
 
       "diff.LEVEL_1": "Fácil",
       "diff.LEVEL_2": "Médio",
