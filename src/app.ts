@@ -1319,8 +1319,16 @@ const Flow = {
         )
           return false;
       }
+      if (k.savings >= UNITS.PEASANT.cost && Flow.hasEmptyTile(k)) return false;
     }
     return true;
+  },
+
+  // Whether a kingdom has a tile a bought unit could be put on.
+  hasEmptyTile(k: Kingdom): boolean {
+    for (const ti of k.tiles)
+      if (App.gs?.tiles[ti]?.content == null) return true;
+    return false;
   },
 
   shareCurrentChallenge(): boolean {
