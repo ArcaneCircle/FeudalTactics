@@ -250,6 +250,7 @@ function showOverlayOnly(id: OverlayId): void {
     if (o === id) show(o);
     else hide(o);
   }
+  hide("hud");
   syncMusic();
 }
 function hideAllOverlays(): void {
@@ -2431,6 +2432,8 @@ function wireMenu(): void {
     Setup.dropPreview();
     hide("setup");
     show("menu");
+    hide("hud");
+    syncMusic();
     Flow.menuPreview();
   };
   $("btn-start").onclick = () => {
@@ -2457,6 +2460,8 @@ function wireMenu(): void {
       show("menu");
       show("menu-main");
       show("menu-logo");
+      hide("hud");
+      syncMusic();
       Flow.menuPreview();
     };
   }
