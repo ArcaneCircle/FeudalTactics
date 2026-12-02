@@ -542,6 +542,14 @@ class MapRenderer {
     this.ctx.drawImage(img, topLeft.x, topLeft.y, w * scale, h * scale);
   }
 
+  clear(): void {
+    this.items = null;
+    this.ctx.save();
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.ctx.restore();
+  }
+
   render(dt: number): void {
     this.stateTime += dt;
     const ctx = this.ctx;

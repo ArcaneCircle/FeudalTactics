@@ -291,6 +291,15 @@ body {
 .panel.narrow {
   width: min(420px, 92vw);
 }
+
+#setup {
+  background: rgba(4, 8, 20, 0.18);
+}
+#setup .panel {
+  background: rgba(10, 17, 30, 0.7);
+  border-color: rgba(120, 160, 230, 0.55);
+  backdrop-filter: blur(1px);
+}
 .panel.scrollable .howto-body {
   overflow-y: auto;
 }
@@ -599,7 +608,7 @@ h2 {
 
 #setup .self-disabled {
   cursor: default;
-  opacity: 0.4;
+  opacity: 0.6;
 }
 
 .challenge-note {

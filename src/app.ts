@@ -252,6 +252,7 @@ export type ElementId =
   | "pref-warn-forgotten"
   | "seed-input"
   | "seed-row"
+  | "setup"
   | "setup-challenge-note"
   | "setup-color"
   | "setup-title"
@@ -1489,6 +1490,40 @@ const Setup = {
       $(key).textContent = spec.label(String(Setup.values[key]));
     }
     Setup.renderColors();
+    Setup.renderPreview();
+  },
+
+  dropPreview(): void {
+    if (Setup.challenge) return;
+    App.gs = null;
+    App.renderer?.clear();
+  },
+
+  renderPreview(): void {
+    if ($("setup").classList.contains("hidden")) return;
+    const seed = parseInt($("seed-input").value, 10);
+    const cfg: SetupConfig = {
+      seed: isFinite(seed) && seed >= 0 ? seed : 0,
+      playerCount: parseInt(Setup.values.numbots, 10) + 1,
+      humanIndex: Setup.values.humanIndex,
+      botLevel: Setup.values.difficulty,
+      mapSize: Setup.values.mapsize,
+      density: Setup.values.density,
+      landMass: MAP_SIZES[Setup.values.mapsize],
+    };
+    App.gs = Flow.setupFromConfig(cfg);
+    const panel = $("setup").querySelector(".panel") as HTMLElement;
+    const rect = panel.getBoundingClientRect();
+    const side = Math.max(8, Math.round((window.innerWidth - rect.width) / 2));
+    const top = Math.max(8, Math.round(rect.top));
+    const bottom = Math.max(8, Math.round(window.innerHeight - rect.bottom));
+    layoutForMap(App.gs, {
+      left: side,
+      right: side,
+      top,
+      bottom,
+    });
+    UI.onGameStateChanged(true);
   },
 
   // The density is a name in the UI but a number in the generator (Densities
@@ -1513,8 +1548,8 @@ const Setup = {
     Setup.values.density = Setup.densityName(cfg.density);
     Setup.values.numbots = String(Math.max(1, cfg.playerCount - 1));
     Setup.values.humanIndex = cfg.humanIndex;
-    Setup.showValues();
     $("seed-input").value = String(cfg.seed);
+    Setup.showValues();
     Setup.setMode("shared");
   },
 
@@ -1525,10 +1560,10 @@ const Setup = {
   // it like any other daily.
   openDaily(day?: string): void {
     const meta = Daily.meta(day || Daily.key());
-    Setup.prefill(meta);
-    if (Setup.challenge) Setup.challenge.kind = "daily";
     hide("menu");
     show("setup");
+    Setup.prefill(meta);
+    if (Setup.challenge) Setup.challenge.kind = "daily";
     Setup.setMode("daily");
   },
 
@@ -1620,6 +1655,7 @@ const Setup = {
       if (Setup.locked) return;
       Setup.syncSeedUi(true);
     };
+    $("seed-input").addEventListener("input", () => Setup.renderPreview());
     Setup.showValues();
   },
 
@@ -1713,6 +1749,7 @@ const Setup = {
       for (let i = 0; i < 8 && String(seed) === input.value; i++)
         seed = Daily.randomSeed();
       input.value = String(seed);
+      Setup.renderPreview();
     }
   },
 };
@@ -2403,6 +2440,7 @@ function wireMenu(): void {
   };
   $("btn-setup-back").onclick = () => {
     Setup.setMode(false);
+    Setup.dropPreview();
     hide("setup");
     show("menu");
   };
@@ -2517,17 +2555,17 @@ function resize(): void {
 // Port of IngameScreen.centerMap + MapRenderer.placeCameraForFullMapView.
 // The camera zoom is only ever multiplied by the fitting factor (exactly like
 // the original); start from a neutral zoom for a deterministic framing.
-function layoutForMap(gs?: GameState | null): void {
+function layoutForMap(
+  gs?: GameState | null,
+  margins?: { left: number; bottom: number; right: number; top: number },
+): void {
   gs = gs || App.gs;
   if (!gs) return;
   const coords = gs.tiles.map((t) => t.pos);
   // HUD margins: the top info bar and the bottom button bar are not map area
-  const topBar = 64;
-  const bottomBar = 92;
-  const left = 26;
-  const right = 26;
+  const m = margins || { left: 26, bottom: 92, right: 26, top: 64 };
   App.camera.zoom = 1;
-  App.camera.placeForFullMap(coords, left, bottomBar, right, topBar);
+  App.camera.placeForFullMap(coords, m.left, m.bottom, m.right, m.top);
 }
 
 function frame(ts: number): void {
