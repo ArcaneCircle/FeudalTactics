@@ -1,7 +1,7 @@
 export type Lang = "en" | "de" | "fr" | "it" | "es" | "pt";
 
 const en = {
-  "menu.tagline": "Conquer the island",
+  "menu.tagline": "Conquer the land",
   "menu.newGame": "New Game",
   "menu.daily": "Challenge of the Day",
   "menu.challenges": "Challenges",
@@ -181,7 +181,7 @@ export const I18N = (() => {
   const DICTS: Record<Lang, Dict> = {
     en,
     de: {
-      "menu.tagline": "Erobere die Insel",
+      "menu.tagline": "Erobere das Land",
       "menu.newGame": "Neues Spiel",
       "menu.daily": "Herausforderung des Tages",
       "menu.challenges": "Herausforderungen",
@@ -363,7 +363,7 @@ export const I18N = (() => {
     },
 
     fr: {
-      "menu.tagline": "Conquiers l'île",
+      "menu.tagline": "Conquiers la terre",
       "menu.newGame": "Nouvelle partie",
       "menu.daily": "Défi du jour",
       "menu.challenges": "Défis",
@@ -540,7 +540,7 @@ export const I18N = (() => {
     },
 
     it: {
-      "menu.tagline": "Conquista l'isola",
+      "menu.tagline": "Conquista la terra",
       "menu.newGame": "Nuova partita",
       "menu.daily": "Sfida del giorno",
       "menu.challenges": "Sfide",
@@ -717,7 +717,7 @@ export const I18N = (() => {
     },
 
     es: {
-      "menu.tagline": "Conquista la isla",
+      "menu.tagline": "Conquista la tierra",
       "menu.newGame": "Nueva partida",
       "menu.daily": "Reto del día",
       "menu.challenges": "Retos",
@@ -896,7 +896,7 @@ export const I18N = (() => {
     },
 
     pt: {
-      "menu.tagline": "Conquista a ilha",
+      "menu.tagline": "Conquista a terra",
       "menu.newGame": "Novo jogo",
       "menu.daily": "Desafio do dia",
       "menu.challenges": "Desafios",
