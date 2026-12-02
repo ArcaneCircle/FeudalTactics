@@ -41,7 +41,7 @@ function iconBtn(
 ): HTMLButtonElement {
   const b = el("button", {
     id,
-    class: "round-btn",
+    class: "round-btn hex",
     "data-i18n-title": key,
     title: t(key),
     "aria-label": t(key),
@@ -188,9 +188,9 @@ function hud(): HTMLElement {
 
 function settingsPanel(): HTMLElement {
   const row = (labelKey: string, control: HTMLElement): HTMLElement =>
-    el("label", { class: "setting-row" }, [label(labelKey), control]);
+    el("label", { class: "setting-row hex" }, [label(labelKey), control]);
 
-  const speed = el("select", { id: "pref-enemy-speed" });
+  const speed = el("select", { id: "pref-enemy-speed", class: "hex" });
   for (const [value, label, selected] of [
     ["600", "0.5×", false],
     ["300", "1×", true],

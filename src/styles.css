@@ -105,16 +105,15 @@ body {
 }
 
 .round-btn {
-  width: 40px;
+  --cut: 11.55px;
+  --hex-rim: #1b1b1b;
+  --hex-face: radial-gradient(circle at 35% 30%, #ffd35c, #f0a81e 65%, #c9860a);
+  width: 50px;
   height: 40px;
-  border-radius: 50%;
-  border: 2px solid #1b1b1b;
-  background: radial-gradient(circle at 35% 30%, #ffd35c, #f0a81e 65%, #c9860a);
   color: #222;
   font-size: 20px;
   font-weight: bold;
   font-family: inherit;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
   cursor: pointer;
 }
 .round-btn:active {
@@ -345,6 +344,38 @@ h2 {
   width: 58px;
   height: 58px;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.hex {
+  position: relative;
+  z-index: 0;
+  border: 0;
+  background: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+.hex::before,
+.hex::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% 50%,
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 50%
+  );
+}
+.hex::before {
+  z-index: -2;
+  background: var(--hex-rim);
+}
+.hex::after {
+  inset: 2px;
+  z-index: -1;
+  background: var(--hex-face);
 }
 
 .big-btn {
@@ -614,23 +645,34 @@ h2 {
 }
 
 .setting-row {
+  --cut: 13.85px;
+  --hex-rim: #33549a;
+  --hex-face: #16294f;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: #16294f;
-  border: 2px solid #33549a;
-  border-radius: 10px;
-  padding: 10px 12px;
+  padding: 10px calc(var(--cut) + 12px);
   font-size: 15px;
 }
 .setting-row select {
-  background: #0b1630;
+  --cut: 7.8px;
+  --hex-rim: #33549a;
+  --hex-face: #0b1630;
+  appearance: none;
   color: #f3e9d2;
-  border: 1px solid #33549a;
-  border-radius: 8px;
-  padding: 6px;
+  padding: 6px calc(var(--cut) + 18px) 6px calc(var(--cut) + 6px);
   font-family: inherit;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #cdd8f2 50%),
+    linear-gradient(135deg, #cdd8f2 50%, transparent 50%);
+  background-position:
+    right calc(var(--cut) + 12px) center,
+    right calc(var(--cut) + 7px) center;
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
 }
 .setting-row input[type="checkbox"] {
   width: 22px;
