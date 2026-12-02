@@ -2601,13 +2601,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   );
 
   const playMusic = () => {
-      if ($("hud").classList.contains("hidden")) Sound.playMusic();
+    if ($("hud").classList.contains("hidden")) Sound.playMusic();
   };
-  window.addEventListener(
-    "pointerdown",
-    playMusic,
-    true,
-  );
+  window.addEventListener("pointerdown", playMusic, true);
   playMusic();
 
   Setup.init();

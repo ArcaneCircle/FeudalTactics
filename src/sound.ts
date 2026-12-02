@@ -23,21 +23,61 @@ const Sound = {
     audio.play().catch(() => {});
   },
 
-  _music: null as HTMLAudioElement | null,
+  _musicCtx: null as AudioContext | null,
+  _musicBuffer: null as AudioBuffer | null,
+  _musicSource: null as AudioBufferSourceNode | null,
+  _musicGain: null as GainNode | null,
+  _musicWanted: false,
+  _musicStarting: null as Promise<void> | null,
 
-  playMusic(): void {
-    if (Sound._music == null) {
-      Sound._music = new Audio(march);
-      Sound._music.loop = true;
-      Sound._music.volume = 0.4;
+  playMusic(): Promise<void> {
+    Sound._musicWanted = true;
+    if (Sound._musicSource != null) return Promise.resolve();
+    if (Sound._musicStarting != null) return Sound._musicStarting;
+    const started: Promise<void> = Sound._prepareMusic().then(async () => {
+      Sound._musicStarting = null;
+      if (Sound._musicWanted) await Sound._playMusicSource();
+    });
+    Sound._musicStarting = started;
+    return started;
+  },
+
+  _musicAwake(): boolean {
+    return Sound._musicCtx?.state === "running";
+  },
+
+  async _prepareMusic(): Promise<void> {
+    let ctx = Sound._musicCtx;
+    if (ctx == null) {
+      ctx = new AudioContext();
+      Sound._musicCtx = ctx;
+      Sound._musicGain = ctx.createGain();
+      Sound._musicGain.gain.value = 0.4;
+      Sound._musicGain.connect(ctx.destination);
     }
-    if (!Sound._music.paused) return;
-    Sound._music.currentTime = 0;
-    Sound._music.play().catch(() => {});
+    if (Sound._musicBuffer == null) {
+      const bytes = await (await fetch(march)).arrayBuffer();
+      Sound._musicBuffer = await ctx.decodeAudioData(bytes);
+    }
+  },
+
+  async _playMusicSource(): Promise<void> {
+    const ctx = Sound._musicCtx as AudioContext;
+    if (!Sound._musicAwake()) await ctx.resume().catch(() => {});
+    if (!Sound._musicWanted || Sound._musicSource != null) return;
+    if (!Sound._musicAwake()) return;
+    const source = ctx.createBufferSource();
+    source.buffer = Sound._musicBuffer as AudioBuffer;
+    source.loop = true;
+    source.connect(Sound._musicGain as GainNode);
+    source.start();
+    Sound._musicSource = source;
   },
 
   stopMusic(): void {
-    Sound._music?.pause();
+    Sound._musicWanted = false;
+    Sound._musicSource?.stop();
+    Sound._musicSource = null;
   },
 };
 
