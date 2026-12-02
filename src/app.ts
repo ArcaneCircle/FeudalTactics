@@ -1499,7 +1499,7 @@ const Setup = {
     App.renderer?.clear();
   },
 
-  renderPreview(): void {
+  renderPreview(reframe?: boolean): void {
     if ($("setup").classList.contains("hidden")) return;
     const seed = parseInt($("seed-input").value, 10);
     const cfg: SetupConfig = {
@@ -1512,18 +1512,24 @@ const Setup = {
       landMass: MAP_SIZES[Setup.values.mapsize],
     };
     App.gs = Flow.setupFromConfig(cfg);
+    UI.onGameStateChanged(true);
+    if (reframe) Setup.framePreview();
+  },
+
+  framePreview(): void {
+    if (!App.gs || $("setup").classList.contains("hidden")) return;
     const panel = $("setup").querySelector(".panel") as HTMLElement;
-    const rect = panel.getBoundingClientRect();
-    const side = Math.max(8, Math.round((window.innerWidth - rect.width) / 2));
-    const top = Math.max(8, Math.round(rect.top));
-    const bottom = Math.max(8, Math.round(window.innerHeight - rect.bottom));
+    const top = panel.getBoundingClientRect().top;
+    const side = Math.max(
+      8,
+      Math.round((window.innerWidth - panel.offsetWidth) / 2),
+    );
     layoutForMap(App.gs, {
       left: side,
       right: side,
-      top,
-      bottom,
+      top: 12,
+      bottom: Math.max(8, Math.round(window.innerHeight - top + 12)),
     });
-    UI.onGameStateChanged(true);
   },
 
   // The density is a name in the UI but a number in the generator (Densities
@@ -1550,7 +1556,9 @@ const Setup = {
     Setup.values.humanIndex = cfg.humanIndex;
     $("seed-input").value = String(cfg.seed);
     Setup.showValues();
+    Setup.renderPreview();
     Setup.setMode("shared");
+    Setup.framePreview();
   },
 
   // Opens the New Game dialog pre-filled with today's map. Same dialog as a
@@ -1565,6 +1573,7 @@ const Setup = {
     Setup.prefill(meta);
     if (Setup.challenge) Setup.challenge.kind = "daily";
     Setup.setMode("daily");
+    Setup.framePreview();
   },
 
   // Disables the setup controls. Used for the daily challenge, where every
@@ -1655,7 +1664,7 @@ const Setup = {
       if (Setup.locked) return;
       Setup.syncSeedUi(true);
     };
-    $("seed-input").addEventListener("input", () => Setup.renderPreview());
+    $("seed-input").addEventListener("input", () => Setup.renderPreview(true));
     Setup.showValues();
   },
 
@@ -1706,6 +1715,7 @@ const Setup = {
         Store.set("setup", Setup.values);
         if (key === "numbots") Setup.syncSeedUi();
         Setup.showValues();
+        Setup.renderPreview(key !== "difficulty");
       },
     );
   },
@@ -1749,7 +1759,7 @@ const Setup = {
       for (let i = 0; i < 8 && String(seed) === input.value; i++)
         seed = Daily.randomSeed();
       input.value = String(seed);
-      Setup.renderPreview();
+      Setup.renderPreview(true);
     }
   },
 };
@@ -2246,6 +2256,7 @@ const Input = {
   drag: null as { lastX: number; lastY: number } | null,
   pinch: null as PinchState | null,
   tapStart: null as TapStart | null,
+  tapAccepts: true,
   longPressTimer: null as ReturnType<typeof setTimeout> | null,
   longPressFired: false,
 
@@ -2304,9 +2315,35 @@ const Input = {
     cam.y += before.y - after.y;
   },
 
+  initPreview(overlay: HTMLElement): void {
+    overlay.addEventListener("pointerdown", (e) => {
+      if (e.target instanceof Element && e.target.closest(".panel")) return;
+      overlay.setPointerCapture(e.pointerId);
+      Input.begin(e, false);
+    });
+    overlay.addEventListener("pointermove", (e) => Input.pointerMove(e));
+    overlay.addEventListener("pointerup", (e) => Input.pointerUp(e));
+    overlay.addEventListener("pointercancel", (e) => Input.pointerCancel(e));
+    overlay.addEventListener(
+      "wheel",
+      (e) => {
+        if (e.target instanceof Element && e.target.closest(".panel")) return;
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 1.12 : 1 / 1.12;
+        Input.zoomAt(e.clientX, e.clientY, factor);
+      },
+      { passive: false },
+    );
+  },
+
   pointerDown(e: PointerEvent): void {
     const canvas = e.target as HTMLCanvasElement;
     canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    Input.begin(e);
+  },
+
+  begin(e: PointerEvent, accept = true): void {
+    Input.tapAccepts = accept;
     Input.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (Input.pointers.size === 1) {
       Input.tapStart = {
@@ -2317,7 +2354,7 @@ const Input = {
         button: e.button,
       };
       Input.drag = { lastX: e.clientX, lastY: e.clientY };
-      if (e.pointerType !== "mouse" || e.button === 0) {
+      if (Input.tapAccepts && (e.pointerType !== "mouse" || e.button === 0)) {
         Input.longPressTimer = setTimeout(() => {
           if (Input.tapStart && !Input.tapStart.moved) {
             Input.longPressFired = true;
@@ -2390,6 +2427,7 @@ const Input = {
     }
     if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse")
       return;
+    if (!Input.tapAccepts) return;
     // convert to world coords
     const rect = $("map").getBoundingClientRect();
     const sx = e.clientX - rect.left;
@@ -2578,6 +2616,7 @@ function frame(ts: number): void {
 
 window.addEventListener("resize", () => {
   resize();
+  Setup.framePreview();
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -2593,6 +2632,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   App.renderer = new MapRenderer(canvas, App.camera);
   resize();
   Input.init(canvas);
+  Input.initPreview($("setup"));
   Flow.loadPrefs();
   document.addEventListener(
     "click",
@@ -2616,7 +2656,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const link = DeepLink.parse();
   if (link) {
     DeepLink.apply(link);
-    layoutForMap();
   } else {
     const restored = Flow.restoreIfAny();
     if (!restored) {

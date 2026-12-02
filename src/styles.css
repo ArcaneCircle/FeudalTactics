@@ -293,11 +293,19 @@ body {
 }
 
 #setup {
-  background: rgba(4, 8, 20, 0.18);
+  background: none;
+  align-items: flex-end;
+  padding: 0;
+  overflow: hidden;
 }
 #setup .panel {
+  width: min(520px, 100%);
   background: rgba(10, 17, 30, 0.7);
   border-color: rgba(120, 160, 230, 0.55);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.5);
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   backdrop-filter: blur(1px);
 }
 .panel.scrollable .howto-body {
