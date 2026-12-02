@@ -773,7 +773,22 @@ const Flow = {
     return gs;
   },
 
-  // Campaign of a new game from the setup screen
+  MENU_MAP: {
+    seed: 1796203156215,
+    playerCount: 6,
+    humanIndex: 0,
+    botLevel: "LEVEL_2",
+    mapSize: "SMALL",
+    density: "MEDIUM",
+    landMass: MAP_SIZES.SMALL,
+  } as SetupConfig,
+
+  menuPreview(): void {
+    const gs = Flow.setupFromConfig(Flow.MENU_MAP);
+    App.renderer?.updateGameState(gs);
+    layoutForMap(gs, { left: 8, bottom: 8, right: 8, top: 8 });
+  },
+
   startFromSetup(): void {
     // The chosen colour lives in Setup.values.humanIndex (set by renderColors).
     // This used to read a `data-selected` attribute that nothing ever wrote, so
@@ -1711,6 +1726,7 @@ const UI = {
     show("menu-logo");
     for (const id of ["menu-settings", "menu-about"]) hide(id);
     UI.updateChallengeBadge();
+    Flow.menuPreview();
   },
 
   onGameStateChanged(full: boolean): void {
@@ -2016,6 +2032,7 @@ const UI = {
           Flow.clearUndo();
           App.gs = null;
           showOverlayOnly("menu");
+          Flow.menuPreview();
         },
       },
     ]);
@@ -2160,6 +2177,7 @@ function flowLeaveGame(overlay: "setup" | "menu"): void {
   Flow.clearUndo();
   App.gs = null;
   showOverlayOnly(overlay);
+  if (overlay === "menu") Flow.menuPreview();
 }
 
 // ---------------------------------------------------------------------------
@@ -2413,6 +2431,7 @@ function wireMenu(): void {
     Setup.dropPreview();
     hide("setup");
     show("menu");
+    Flow.menuPreview();
   };
   $("btn-start").onclick = () => {
     hide("setup");
@@ -2438,6 +2457,7 @@ function wireMenu(): void {
       show("menu");
       show("menu-main");
       show("menu-logo");
+      Flow.menuPreview();
     };
   }
   for (const id of [
@@ -2544,7 +2564,7 @@ function frame(ts: number): void {
   if (!App.lastFrameTs) App.lastFrameTs = ts;
   const dt = Math.min((ts - App.lastFrameTs) / 1000, 0.1);
   App.lastFrameTs = ts;
-  if (App.gs) (App.renderer as MapRenderer).render(dt);
+  (App.renderer as MapRenderer).render(dt);
   requestAnimationFrame(frame);
 }
 

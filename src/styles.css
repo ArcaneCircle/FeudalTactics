@@ -273,6 +273,10 @@ body {
   overflow: auto;
 }
 
+#menu {
+  background: rgba(4, 8, 20, 0.42);
+}
+
 .panel {
   background: linear-gradient(180deg, #152a55, #0f1e3f);
   border: 2px solid #2c4a86;
