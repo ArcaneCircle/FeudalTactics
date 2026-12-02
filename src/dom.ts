@@ -243,7 +243,6 @@ function aboutPanel(): HTMLElement {
     p("about.p1"),
     p("about.p2", true),
     p("about.p3", true),
-    p("about.p4", true),
     p("about.credits", true),
     el("button", {
       class: "big-btn",

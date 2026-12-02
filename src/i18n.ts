@@ -30,8 +30,6 @@ const en = {
   "about.p2":
     "This port adds enhanced graphics and extra features: a list of challenges shared in the chat and a daily challenge.",
   "about.p3":
-    "Runs fully offline inside a webxdc mini app. No tracking, no network access, no ads. Your games are saved locally in this chat's app storage.",
-  "about.p4":
     "<b>Challenges:</b> inside a messenger you can share a map to the chat and compare results with everyone who plays it.",
   "about.credits":
     'Sound effects come from <b>Unciv</b>. The victory jingle is <i>Jingle_Achievement</i> by LittleRobotSoundFactory, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; the other sounds are CC0.',
@@ -223,8 +221,6 @@ export const I18N = (() => {
       "about.p2":
         "Diese Umsetzung bringt aufgewertete Grafik und zusätzliche Funktionen mit: eine Liste der im Chat geteilten Herausforderungen und eine tägliche Herausforderung.",
       "about.p3":
-        "Läuft vollständig offline als webxdc-Mini-App. Kein Tracking, kein Netzwerkzugriff, keine Werbung. Deine Spiele werden lokal im App-Speicher dieses Chats gesichert.",
-      "about.p4":
         "<b>Herausforderungen:</b> In einem Messenger kannst du eine Karte in den Chat teilen und Ergebnisse mit allen vergleichen, die sie spielen.",
       "about.credits":
         'Die Soundeffekte stammen aus <b>Unciv</b>. Der Sieges-Jingle ist <i>Jingle_Achievement</i> von LittleRobotSoundFactory unter <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; die übrigen Klänge sind CC0.',
@@ -418,8 +414,6 @@ export const I18N = (() => {
       "about.p2":
         "Cette version apporte des graphismes améliorés et des fonctionnalités supplémentaires : une liste des défis partagés dans la discussion et un défi quotidien.",
       "about.p3":
-        "Fonctionne entièrement hors ligne dans une mini-application webxdc. Aucun suivi, aucun accès réseau, aucune publicité. Tes parties sont enregistrées localement dans le stockage de cette discussion.",
-      "about.p4":
         "<b>Défis :</b> dans une messagerie, tu peux partager une carte dans la discussion et comparer tes résultats avec tous ceux qui la jouent.",
       "about.credits":
         'Les effets sonores viennent d\'<b>Unciv</b>. Le jingle de victoire est <i>Jingle_Achievement</i> de LittleRobotSoundFactory, sous licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ; les autres sons sont en CC0.',
@@ -608,8 +602,6 @@ export const I18N = (() => {
       "about.p2":
         "Questa versione aggiunge grafica migliorata e funzioni extra: un elenco delle sfide condivise nella chat e una sfida giornaliera.",
       "about.p3":
-        "Funziona completamente offline dentro una mini app webxdc. Nessun tracciamento, nessun accesso alla rete, nessuna pubblicità. Le tue partite vengono salvate localmente nella memoria dell'app di questa chat.",
-      "about.p4":
         "<b>Sfide:</b> in un messenger puoi condividere una mappa nella chat e confrontare i risultati con tutti quelli che la giocano.",
       "about.credits":
         'Gli effetti sonori provengono da <b>Unciv</b>. Il jingle di vittoria è <i>Jingle_Achievement</i> di LittleRobotSoundFactory, con licenza <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; gli altri suoni sono CC0.',
@@ -798,8 +790,6 @@ export const I18N = (() => {
       "about.p2":
         "Esta versión añade gráficos mejorados y funciones extra: una lista de los retos compartidos en el chat y un reto diario.",
       "about.p3":
-        "Funciona totalmente sin conexión dentro de una mini app webxdc. Sin rastreo, sin acceso a la red y sin publicidad. Tus partidas se guardan localmente en el almacenamiento de esta conversación.",
-      "about.p4":
         "<b>Retos:</b> dentro de una mensajería puedes compartir un mapa en el chat y comparar resultados con todos los que lo jueguen.",
       "about.credits":
         'Los efectos de sonido provienen de <b>Unciv</b>. El jingle de victoria es <i>Jingle_Achievement</i> de LittleRobotSoundFactory, con licencia <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; los demás sonidos son CC0.',
@@ -990,8 +980,6 @@ export const I18N = (() => {
       "about.p2":
         "Esta versão traz gráficos melhorados e funcionalidades extra: uma lista dos desafios partilhados no chat e um desafio diário.",
       "about.p3":
-        "Funciona totalmente offline dentro de uma mini app webxdc. Sem rastreio, sem acesso à rede e sem publicidade. Os teus jogos são guardados localmente no armazenamento desta conversa.",
-      "about.p4":
         "<b>Desafios:</b> dentro de um mensageiro podes partilhar um mapa no chat e comparar resultados com todos os que o jogarem.",
       "about.credits":
         'Os efeitos sonoros vêm do <b>Unciv</b>. O jingle de vitória é <i>Jingle_Achievement</i> de LittleRobotSoundFactory, sob licença <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; os outros sons são CC0.',
