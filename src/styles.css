@@ -472,106 +472,132 @@ h2 {
   display: inline-flex;
 }
 
-.form-row {
+/* ---------------- setup dialog ---------------- */
+.setup-row {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   font-size: 15px;
 }
-.form-row > span {
+.setup-row > span {
   opacity: 0.85;
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.6px;
 }
 
-.segmented {
-  display: flex;
-  border: 2px solid #33549a;
-  border-radius: 10px;
-  overflow: hidden;
-}
-.segmented button {
-  flex: 1 1 auto;
-  padding: 9px 4px;
-  border: none;
-  background: #16294f;
-  color: #cdd8f2;
+.value-btn {
+  --cut: 13.3px;
+  --hex-rim: #33549a;
+  --hex-face: #16294f;
+  min-height: 46px;
+  min-width: 120px;
+  padding: 10px calc(var(--cut) + 16px);
+  color: #f3e9d2;
+  font-size: 17px;
   font-family: inherit;
-  font-size: 13.5px;
+  font-weight: bold;
+  text-align: center;
+  white-space: nowrap;
   cursor: pointer;
-  border-right: 1px solid #33549a;
 }
-.segmented button:last-child {
-  border-right: none;
+.value-btn:disabled {
+  cursor: default;
 }
-.segmented button.active {
-  background: linear-gradient(180deg, #f2b02c, #cf8610);
+.color-value {
+  --cut: 13.3px;
+  --hex-rim: rgba(0, 0, 0, 0.55);
+  width: 84px;
+  height: 46px;
+  cursor: pointer;
+}
+
+.option-btn {
+  --cut: 13.3px;
+  --hex-rim: #33549a;
+  --hex-face: #16294f;
+  min-height: 46px;
+  padding: 10px calc(var(--cut) + 16px);
+  color: #f3e9d2;
+  font-size: 16px;
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.option-btn.active {
+  --hex-rim: #8a5a05;
+  --hex-face: linear-gradient(180deg, #f2b02c, #cf8610);
   color: #24170a;
   font-weight: bold;
 }
-
-.swatches {
+#picker-options {
   display: flex;
+  flex-direction: column;
   gap: 8px;
+  max-height: 52vh;
+  overflow-y: auto;
+  align-items: stretch;
 }
-.swatch {
-  width: 34px;
-  height: 30px;
-  border-radius: 8px;
-  border: 2px solid rgba(0, 0, 0, 0.5);
+
+#picker-options:has(.swatch) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+#picker-options .swatch {
+  --cut: 9px;
+  --hex-rim: rgba(0, 0, 0, 0.5);
+  width: 44px;
+  height: 34px;
   cursor: pointer;
-  position: relative;
 }
-.swatch.active {
-  outline: 3px solid #ffd35c;
-  outline-offset: 1px;
-}
-.swatch[data-human="true"]::after {
-  content: "You";
-  position: absolute;
-  inset: auto 0 -16px 0;
-  text-align: center;
-  font-size: 10px;
-  color: #ffd35c;
+#picker-options .swatch.active {
+  filter: drop-shadow(0 0 2px #ffd35c) drop-shadow(0 0 2px #ffd35c)
+    drop-shadow(0 0 2px #ffd35c);
 }
 
 .seed-row {
   display: flex;
   gap: 8px;
+  align-items: center;
+}
+.seed-hex {
+  --cut: 11px;
+  --hex-rim: #33549a;
+  --hex-face: #0b1630;
+  flex: 1 1 auto;
+  min-width: 168px;
+  height: 46px;
+  display: flex;
 }
 #seed-input {
-  flex: 1;
-  background: #0b1630;
-  border: 2px solid #33549a;
-  border-radius: 10px;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: none;
   color: #f3e9d2;
   font-family: monospace;
   font-size: 16px;
-  padding: 9px 12px;
+  padding: 0 calc(var(--cut) + 12px);
+  text-align: center;
+  outline: none;
 }
 .small-btn {
-  width: 46px;
-  background: #21396b;
-  border: 2px solid #33549a;
-  border-radius: 10px;
+  --cut: 13.3px;
+  --hex-rim: #33549a;
+  --hex-face: #21396b;
+  width: 52px;
+  min-height: 46px;
   color: #f3e9d2;
   font-size: 18px;
-  padding: 0 12px;
+  padding: 0;
   cursor: pointer;
 }
 
-#setup .locked button:disabled,
-#setup button.self-disabled,
-#setup input.self-disabled {
-  cursor: default;
-  opacity: 0.4;
-}
-#setup .locked button:disabled.active {
-  opacity: 0.75;
-  filter: saturate(0.5);
-}
-#setup input:disabled {
+#setup .self-disabled {
   cursor: default;
   opacity: 0.4;
 }
@@ -750,10 +776,6 @@ h2 {
   h1 {
     font-size: 24px;
   }
-  .segmented button {
-    font-size: 12px;
-    padding: 8px 2px;
-  }
   .tool-btn {
     width: 46px;
     height: 46px;
@@ -764,6 +786,23 @@ h2 {
   }
   #hud-line1 {
     font-size: 15px;
+  }
+  .setup-row {
+    gap: 8px;
+  }
+  .setup-row > span {
+    font-size: 11.5px;
+    letter-spacing: 0.3px;
+  }
+  .value-btn {
+    --cut: 11.55px;
+    min-width: 96px;
+    padding: 8px calc(var(--cut) + 12px);
+    font-size: 15px;
+  }
+  .color-value {
+    --cut: 11.55px;
+    width: 68px;
   }
 }
 

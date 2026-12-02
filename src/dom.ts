@@ -50,29 +50,8 @@ function iconBtn(
   return b;
 }
 
-function segBtn(
-  value: string,
-  key?: string,
-  active?: boolean,
-): HTMLButtonElement {
-  return el("button", {
-    class: active ? "active" : undefined,
-    "data-value": value,
-    "data-i18n": key,
-    text: key != null ? t(key) : value,
-  });
-}
-
-function segmented(id: string, buttons: HTMLButtonElement[]): HTMLElement {
-  return el("div", { id, class: "segmented" }, buttons);
-}
-
 function label(key: string): HTMLElement {
   return el("span", { "data-i18n": key, text: t(key) });
-}
-
-function formRow(labelKey: string, control: Node, id?: string): HTMLElement {
-  return el("div", { class: "form-row", id }, [label(labelKey), control]);
 }
 
 const TURN_HEX_SVG = "http://www.w3.org/2000/svg";
@@ -285,45 +264,19 @@ function menu(): HTMLElement {
   ]);
 }
 
-function seedRow(): HTMLElement {
-  return el("div", { class: "form-row", id: "seed-row" }, [
-    el("span", { text: t("setup.seed") }),
-    el("div", { class: "seed-row" }, [
-      el("input", {
-        type: "text",
-        id: "seed-input",
-        inputmode: "numeric",
-        pattern: "[0-9]*",
-      }),
-      el(
-        "button",
-        {
-          class: "small-btn",
-          id: "btn-random-seed",
-          "data-i18n-title": "setup.randomSeed",
-          title: t("setup.randomSeed"),
-          "aria-label": t("setup.randomSeed"),
-        },
-        [diceIcon()],
-      ),
-    ]),
-  ]);
+function setupRow(key: string, value: Node): HTMLElement {
+  return el("div", { class: "setup-row" }, [label(key), value]);
+}
+
+function valueBtn(id: string): HTMLButtonElement {
+  return el("button", { id, class: "value-btn hex" });
+}
+
+function colorValue(): HTMLButtonElement {
+  return el("button", { id: "setup-color", class: "color-value hex" });
 }
 
 function setup(): HTMLElement {
-  const diff = (Object.keys(INTELLIGENCE) as string[]).map((v) =>
-    segBtn(v, "diff." + v, v === "LEVEL_3"),
-  );
-  const sizes = (Object.keys(MAP_SIZES) as MapSizeName[]).map((v) =>
-    segBtn(v, "size." + v, v === "MEDIUM"),
-  );
-  const denses = (Object.keys(DENSITIES) as DensityName[]).map((v) =>
-    segBtn(v, "density." + v, v === "DENSE"),
-  );
-  const bots = [1, 2, 3, 4, 5].map((n) =>
-    segBtn(String(n), undefined, n === 5),
-  );
-
   return el("div", { id: "setup", class: "overlay hidden" }, [
     el("div", { class: "panel" }, [
       el("h2", {
@@ -332,19 +285,53 @@ function setup(): HTMLElement {
         text: t("menu.newGame"),
       }),
       el("p", { id: "setup-challenge-note", class: "challenge-note hidden" }),
-      formRow(
-        "setup.color",
-        el("div", { id: "color-picker", class: "swatches" }),
-      ),
-      formRow("setup.difficulty", segmented("difficulty", diff)),
-      formRow("setup.mapsize", segmented("mapsize", sizes)),
-      formRow("setup.density", segmented("density", denses)),
-      formRow("setup.enemies", segmented("numbots", bots)),
-      seedRow(),
+      setupRow("setup.color", colorValue()),
+      setupRow("setup.difficulty", valueBtn("difficulty")),
+      setupRow("setup.mapsize", valueBtn("mapsize")),
+      setupRow("setup.density", valueBtn("density")),
+      setupRow("setup.enemies", valueBtn("numbots")),
+      el("div", { class: "setup-row", id: "seed-row" }, [
+        label("setup.seed"),
+        el("div", { class: "seed-row" }, [
+          el("div", { class: "seed-hex hex" }, [
+            el("input", {
+              type: "text",
+              id: "seed-input",
+              inputmode: "numeric",
+              pattern: "[0-9]*",
+            }),
+          ]),
+          el(
+            "button",
+            {
+              class: "small-btn hex",
+              id: "btn-random-seed",
+              "data-i18n-title": "setup.randomSeed",
+              title: t("setup.randomSeed"),
+              "aria-label": t("setup.randomSeed"),
+            },
+            [diceIcon()],
+          ),
+        ]),
+      ]),
       el("div", { class: "setup-buttons" }, [
         btn("ui.back", { id: "btn-setup-back", class: "big-btn subtle" }),
         btn("setup.start", { id: "btn-start", class: "big-btn primary" }),
       ]),
+    ]),
+  ]);
+}
+
+function pickerOverlay(): HTMLElement {
+  return el("div", { id: "picker", class: "overlay hidden" }, [
+    el("div", { class: "panel narrow" }, [
+      el("h2", { id: "picker-title" }),
+      el("div", { id: "picker-options" }),
+      el("button", {
+        class: "big-btn",
+        "data-back": "picker",
+        text: t("ui.cancel"),
+      }),
     ]),
   ]);
 }
@@ -446,6 +433,7 @@ function build(): void {
     setup(),
     challenges(),
     howto(),
+    pickerOverlay(),
     simpleOverlay("dialog", "dialog-title", "dialog-text", "dialog-buttons"),
     simpleOverlay(
       "gameover",

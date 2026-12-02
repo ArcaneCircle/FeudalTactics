@@ -224,10 +224,11 @@ export type ElementId =
   | "challenge-badge"
   | "challenge-list"
   | "challenges"
-  | "color-picker"
   | "dialog-buttons"
   | "dialog-text"
   | "dialog-title"
+  | "density"
+  | "difficulty"
   | "gameover-buttons"
   | "gameover-text"
   | "gameover-title"
@@ -239,7 +240,12 @@ export type ElementId =
   | "hud-line1"
   | "hud-line2"
   | "map"
+  | "mapsize"
   | "menu-main"
+  | "numbots"
+  | "picker"
+  | "picker-options"
+  | "picker-title"
   | "pref-auto-end"
   | "pref-enemy-speed"
   | "pref-show-enemy-turns"
@@ -247,6 +253,7 @@ export type ElementId =
   | "seed-input"
   | "seed-row"
   | "setup-challenge-note"
+  | "setup-color"
   | "setup-title"
   | "toast"
   | "turn-hex";
@@ -307,6 +314,7 @@ const OVERLAYS = [
   "setup",
   "challenges",
   "howto",
+  "picker",
   "dialog",
   "gameover",
 ] as const;
@@ -1423,6 +1431,8 @@ interface SetupValues {
   humanIndex: number;
 }
 
+type PickerKey = "difficulty" | "mapsize" | "density" | "numbots";
+
 /** A challenge the setup dialog is previewing. */
 interface SetupChallenge {
   cfg: LinkConfig;
@@ -1450,23 +1460,35 @@ const Setup = {
   // for the next normal game.
   saved: null as SetupValues | null,
 
-  BINDS: [
-    ["difficulty", "difficulty"],
-    ["mapsize", "mapsize"],
-    ["density", "density"],
-    ["numbots", "numbots"],
-  ] as unknown as [ElementId, keyof SetupValues][],
+  PICKERS: {
+    difficulty: {
+      values: Object.keys(INTELLIGENCE),
+      label: (v: string) => t("diff." + v),
+    },
+    mapsize: {
+      values: Object.keys(MAP_SIZES),
+      label: (v: string) => t("size." + v),
+    },
+    density: {
+      values: Object.keys(DENSITIES),
+      label: (v: string) => t("density." + v),
+    },
+    numbots: {
+      values: ["1", "2", "3", "4", "5"],
+      label: (v: string) => v,
+    },
+  } as unknown as Record<
+    PickerKey,
+    { values: string[]; label: (v: string) => string }
+  >,
   locked: false, // true while the challenge of the day is open
 
-  // Repaints the option buttons of every bound control from the current values.
-  repaint(): void {
-    for (const [id, key] of Setup.BINDS) {
-      for (const btn of $(id).querySelectorAll("button"))
-        btn.classList.toggle(
-          "active",
-          btn.getAttribute("data-value") === String(Setup.values[key]),
-        );
+  showValues(): void {
+    for (const key of Object.keys(Setup.PICKERS) as PickerKey[]) {
+      const spec = Setup.PICKERS[key];
+      $(key).textContent = spec.label(String(Setup.values[key]));
     }
+    Setup.renderColors();
   },
 
   // The density is a name in the UI but a number in the generator (Densities
@@ -1491,8 +1513,7 @@ const Setup = {
     Setup.values.density = Setup.densityName(cfg.density);
     Setup.values.numbots = String(Math.max(1, cfg.playerCount - 1));
     Setup.values.humanIndex = cfg.humanIndex;
-    Setup.repaint();
-    Setup.renderColors();
+    Setup.showValues();
     $("seed-input").value = String(cfg.seed);
     Setup.setMode("shared");
   },
@@ -1526,34 +1547,20 @@ const Setup = {
     // difficulty is the one control a daily leaves editable, so it is handled
     // separately: locking is not additive, a previous lock must be undone
     const free = daily ? "difficulty" : null;
-    if (free) {
-      const d = $opt(free);
-      if (d) {
-        d.classList.remove("locked");
-        for (const c of d.querySelectorAll("button")) {
-          (c as HTMLButtonElement).disabled = false;
-          c.classList.remove("self-disabled");
-        }
-      }
-    }
-    const ids = ["color-picker", "seed-input", "btn-random-seed"]
-      .concat(Setup.BINDS.map(([id]) => id as string))
-      .filter((id) => id !== free);
-    for (const id of ids) {
-      const el = $opt(id);
+    const controls: [string, PickerKey | null][] = [
+      ["setup-color", null],
+      ...(Object.keys(Setup.PICKERS) as PickerKey[]).map(
+        (k): [string, PickerKey] => [k, k],
+      ),
+      ["seed-input", null],
+      ["btn-random-seed", null],
+    ];
+    for (const [id, key] of controls) {
+      const el = $opt(id) as HTMLInputElement | HTMLButtonElement | null;
       if (!el) continue;
-      el.classList.toggle("locked", !!on);
-      // el is either a container of option buttons or a single control (the
-      // seed input, the random-seed button) - querySelectorAll excludes el
-      const selfControl = el.tagName === "INPUT" || el.tagName === "BUTTON";
-      if (selfControl) {
-        (el as HTMLInputElement).disabled = !!on;
-        // The CSS dims through a `.locked` ancestor, which a single control
-        // does not have - it IS the locked element. Mark it so it dims too.
-        el.classList.toggle("self-disabled", !!on);
-      }
-      for (const c of el.querySelectorAll<HTMLButtonElement>("button, input"))
-        c.disabled = !!on;
+      const locked = !!on && key !== free;
+      el.disabled = locked;
+      el.classList.toggle("self-disabled", locked);
     }
   },
 
@@ -1599,68 +1606,102 @@ const Setup = {
         Setup.saved = null;
         Store.set("setup", Setup.values);
         // repaint the dialog so the restored values are what is shown
-        Setup.repaint();
-        Setup.renderColors();
+        Setup.showValues();
       }
     }
   },
   init(): void {
     const saved = Store.get("setup", null);
     if (saved) Object.assign(Setup.values, saved);
-    const bind = (id: ElementId, key: keyof SetupValues): void => {
-      const el = $(id);
-      for (const btn of el.querySelectorAll("button")) {
-        btn.classList.toggle(
-          "active",
-          btn.getAttribute("data-value") === String(Setup.values[key]),
-        );
-        btn.onclick = () => {
-          // a daily allows choosing the difficulty - it is reported in the chat
-          const allowed =
-            !Setup.locked ||
-            (key === "difficulty" &&
-              Setup.challenge &&
-              Setup.challenge.kind === "daily");
-          if (!allowed) return;
-          (Setup.values as unknown as Record<string, string | number>)[key] =
-            btn.getAttribute("data-value") || "";
-          for (const b of el.querySelectorAll("button"))
-            b.classList.toggle("active", b === btn);
-          Store.set("setup", Setup.values);
-          Setup.renderColors();
-          if (key === "numbots") Setup.syncSeedUi();
-        };
-      }
-    };
-    for (const [id, key] of Setup.BINDS) bind(id, key);
-    Setup.renderColors();
+    for (const key of Object.keys(Setup.PICKERS) as PickerKey[])
+      $(key).onclick = () => Setup.openPicker(key);
+    $("setup-color").onclick = () => Setup.openColorPicker();
     $("btn-random-seed").onclick = () => {
       if (Setup.locked) return;
       Setup.syncSeedUi(true);
     };
+    Setup.showValues();
+  },
+
+  canChange(key: PickerKey | "humanIndex"): boolean {
+    return (
+      !Setup.locked ||
+      (key === "difficulty" &&
+        !!Setup.challenge &&
+        Setup.challenge.kind === "daily")
+    );
+  },
+
+  showPicker(
+    title: string,
+    options: HTMLElement[],
+    pick: (btn: HTMLElement) => void,
+  ): void {
+    $("picker-title").textContent = title;
+    const wrap = $("picker-options");
+    wrap.innerHTML = "";
+    for (const o of options) {
+      o.onclick = () => {
+        hide("picker");
+        pick(o);
+      };
+      wrap.appendChild(o);
+    }
+    show("picker");
+  },
+
+  openPicker(key: PickerKey): void {
+    if (!Setup.canChange(key)) return;
+    const spec = Setup.PICKERS[key];
+    const options = spec.values.map((v) => {
+      const b = document.createElement("button");
+      b.className =
+        "option-btn hex" + (v === String(Setup.values[key]) ? " active" : "");
+      b.setAttribute("data-value", v);
+      b.textContent = spec.label(v);
+      return b;
+    });
+    Setup.showPicker(
+      t(key === "numbots" ? "setup.enemies" : "setup." + key),
+      options,
+      (btn) => {
+        (Setup.values as unknown as Record<string, string | number>)[key] =
+          btn.getAttribute("data-value") || "";
+        Store.set("setup", Setup.values);
+        if (key === "numbots") Setup.syncSeedUi();
+        Setup.showValues();
+      },
+    );
+  },
+
+  openColorPicker(): void {
+    if (!Setup.canChange("humanIndex")) return;
+    const count = parseInt(Setup.values.numbots, 10) + 1;
+    const options = [] as HTMLElement[];
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement("button");
+      b.className =
+        "swatch hex" + (i === Setup.values.humanIndex ? " active" : "");
+      b.style.setProperty("--hex-face", PLAYER_COLOR_CSS[i]);
+      b.title = t("setup.player", { n: i + 1 });
+      b.setAttribute("aria-label", t("setup.player", { n: i + 1 }));
+      options.push(b);
+    }
+    Setup.showPicker(t("setup.color"), options, (btn) => {
+      Setup.values.humanIndex = options.indexOf(btn);
+      Store.set("setup", Setup.values);
+      Setup.showValues();
+    });
   },
 
   renderColors(): void {
-    const count = parseInt(Setup.values.numbots, 10) + 1;
-    const wrap = $("color-picker");
-    wrap.innerHTML = "";
-    for (let i = 0; i < count; i++) {
-      const s = document.createElement("button");
-      s.className = "swatch" + (i === Setup.values.humanIndex ? " active" : "");
-      s.style.background = PLAYER_COLOR_CSS[i];
-      s.title = t("setup.player", { n: i + 1 });
-      s.onclick = () => {
-        if (Setup.locked) return;
-        Setup.values.humanIndex = i;
-        Store.set("setup", Setup.values);
-        Setup.renderColors();
-      };
-      // The swatches are rebuilt on every difficulty change, so a locked daily
-      // would otherwise hand out freshly enabled buttons that only look dim
-      // because of the early return above.
-      s.disabled = Setup.locked;
-      wrap.appendChild(s);
-    }
+    const btn = $("setup-color");
+    btn.style.setProperty(
+      "--hex-face",
+      PLAYER_COLOR_CSS[Setup.values.humanIndex],
+    );
+    btn.title = t("setup.color");
+    btn.setAttribute("aria-label", t("setup.color"));
   },
 
   syncSeedUi(forceNew?: boolean): void {
@@ -2371,6 +2412,10 @@ function wireMenu(): void {
   };
   for (const b of document.querySelectorAll<HTMLElement>("[data-back]")) {
     b.onclick = () => {
+      if (b.getAttribute("data-back") === "picker") {
+        hide("picker");
+        return;
+      }
       if (UI._returnToGameAfterHowto) {
         UI._returnToGameAfterHowto = false;
         hide("howto");
