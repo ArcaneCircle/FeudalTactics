@@ -2657,7 +2657,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     true,
   );
 
-  const playMusic = () => {
+  const playMusic = (e?: Event) => {
+    const el = e?.target instanceof Element ? e.target : null;
+    if (el?.closest("#btn-start, #challenge-list .big-btn") != null) return;
     if ($("hud").classList.contains("hidden")) Sound.playMusic();
   };
   window.addEventListener("pointerdown", playMusic, true);
