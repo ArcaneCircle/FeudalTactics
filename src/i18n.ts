@@ -107,6 +107,7 @@ const en = {
   "toast.placeFirst": "Place your object on the map first.",
   "toast.noShareable": "This game has no shareable settings.",
   "toast.challengeShared": "Challenge shared to the chat!",
+  "toast.resultShared": "Result shared to the chat!",
 
   "dlg.endTurn.title": "End turn?",
   "dlg.endTurn.text":
@@ -295,6 +296,7 @@ export const I18N = (() => {
       "toast.placeFirst": "Platziere zuerst dein Objekt auf der Karte.",
       "toast.noShareable": "Dieses Spiel hat keine teilbaren Einstellungen.",
       "toast.challengeShared": "Herausforderung in den Chat geteilt!",
+      "toast.resultShared": "Ergebnis in den Chat geteilt!",
 
       "dlg.endTurn.title": "Zug beenden?",
       "dlg.endTurn.text":
@@ -472,6 +474,7 @@ export const I18N = (() => {
       "toast.placeFirst": "Place d'abord ton objet sur la carte.",
       "toast.noShareable": "Cette partie n'a pas de réglages à partager.",
       "toast.challengeShared": "Défi partagé dans la discussion !",
+      "toast.resultShared": "Résultat partagé dans la discussion !",
 
       "dlg.endTurn.title": "Terminer le tour ?",
       "dlg.endTurn.text":
@@ -649,6 +652,7 @@ export const I18N = (() => {
       "toast.placeFirst": "Prima posiziona il tuo oggetto sulla mappa.",
       "toast.noShareable": "Questa partita non ha impostazioni da condividere.",
       "toast.challengeShared": "Sfida condivisa nella chat!",
+      "toast.resultShared": "Risultato condiviso nella chat!",
 
       "dlg.endTurn.title": "Terminare il turno?",
       "dlg.endTurn.text":
@@ -827,6 +831,7 @@ export const I18N = (() => {
       "toast.placeFirst": "Coloca primero tu objeto en el mapa.",
       "toast.noShareable": "Esta partida no tiene ajustes que compartir.",
       "toast.challengeShared": "¡Reto compartido en el chat!",
+      "toast.resultShared": "¡Resultado compartido en el chat!",
 
       "dlg.endTurn.title": "¿Terminar el turno?",
       "dlg.endTurn.text":
@@ -1005,6 +1010,7 @@ export const I18N = (() => {
       "toast.placeFirst": "Coloca primeiro o teu objeto no mapa.",
       "toast.noShareable": "Este jogo não tem definições para partilhar.",
       "toast.challengeShared": "Desafio partilhado no chat!",
+      "toast.resultShared": "Resultado partilhado no chat!",
 
       "dlg.endTurn.title": "Terminar o turno?",
       "dlg.endTurn.text":

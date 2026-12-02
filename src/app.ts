@@ -498,19 +498,11 @@ const Chat = {
     if (id == null) return;
     if (p.t === "challenge") {
       const c = Chat.challenges.get(id) || { meta: null, results: [] };
-      c.meta = {
-        seed: p.seed as number,
-        creator: (p.creator as string) || "?",
-        creatorAddr:
-          (p.creatorAddr as string) || (c.meta && c.meta.creatorAddr) || null,
-        playerCount: p.playerCount as number,
-        botLevel: p.botLevel as IntelligenceLevel,
-        mapSize: p.mapSize as MapSizeName,
-        density: p.density as DensityName,
-        humanIndex: p.humanIndex as number,
-        landMass: (p.landMass as number) || MAP_SIZES[p.mapSize as MapSizeName],
-        created: (p.created as number) || 0,
-      };
+      c.meta = Chat.metaFromPayload(
+        p,
+        (p.creator as string) || "?",
+        (p.creatorAddr as string) || (c.meta && c.meta.creatorAddr) || null,
+      );
       Chat.challenges.set(id, c);
       if (App.gs == null) UI.updateChallengeBadge();
     } else if (p.t === "result") {
@@ -518,6 +510,18 @@ const Chat = {
       if (!c && Daily.dateOf(id)) {
         c = { meta: Daily.meta(Daily.dateOf(id) as string), results: [] };
         Chat.challenges.set(id, c);
+      }
+      if (!c && p.mapSize != null) {
+        c = {
+          meta: Chat.metaFromPayload(
+            p,
+            (p.creator as string) || (p.name as string) || "?",
+            (p.creatorAddr as string) || null,
+          ),
+          results: [],
+        };
+        Chat.challenges.set(id, c);
+        if (App.gs == null) UI.updateChallengeBadge();
       }
       if (!c) return;
       // one result per player and challenge (keep the best/earliest)
@@ -598,6 +602,25 @@ const Chat = {
     return p && p.seed != null ? String(p.seed) : null;
   },
 
+  metaFromPayload(
+    p: ChatPayload,
+    creator: string,
+    creatorAddr: string | null,
+  ): ChallengeMeta {
+    return {
+      seed: Number(p.seed),
+      creator,
+      creatorAddr,
+      playerCount: p.playerCount as number,
+      botLevel: p.botLevel as IntelligenceLevel,
+      mapSize: p.mapSize as MapSizeName,
+      density: p.density as DensityName,
+      humanIndex: p.humanIndex as number,
+      landMass: (p.landMass as number) || MAP_SIZES[p.mapSize as MapSizeName],
+      created: (p.created as number) || 0,
+    };
+  },
+
   describeMap(meta: ChallengeMeta): string {
     return t("chat.mapDetails", {
       difficulty: intelligenceName(meta.botLevel),
@@ -669,6 +692,7 @@ const Chat = {
     aborted: boolean,
     mode?: IntelligenceLevel | null,
     cfgIn?: ChallengeMeta | GameConfig | null,
+    applyLocally?: boolean,
   ): boolean {
     const c = id ? Chat.challenges.get(id) : null;
     const cfg = cfgIn || (c && c.meta) || null;
@@ -701,6 +725,7 @@ const Chat = {
         setup,
       ),
       Chat.resultInfoText(setup, victory, round, aborted),
+      applyLocally,
     );
   },
 
@@ -1349,6 +1374,32 @@ const Flow = {
     return false;
   },
 
+  shareResult(): boolean {
+    const gs = App.gs;
+    if (!gs || !gs.config) return false;
+    if (Flow.isDaily(gs)) return false;
+    const id = String(gs.config.seed);
+    const round = gs.winningRound || gs.round;
+    const human = Flow.human();
+    const victory =
+      gs.winner != null && human != null && gs.winner === human.index;
+    gs.challengeId = id;
+    if (gs.config) gs.config.challengeId = id;
+    if (App.challengeReported) return false;
+    App.challengeReported = true;
+    const sent = Chat.sendResult(
+      id,
+      victory,
+      round,
+      false,
+      gs.config.botLevel,
+      gs.config,
+      true,
+    );
+    if (sent) toast(t("toast.resultShared"));
+    return sent;
+  },
+
   shareCurrentChallenge(): boolean {
     const gs = App.gs;
     if (!gs) return false;
@@ -1981,7 +2032,7 @@ const UI = {
     };
     if (!Flow.alreadyShared(gs)) {
       add(t("over.shareMap"), "primary", () => {
-        if (!Flow.shareCurrentChallenge()) return;
+        if (!Flow.shareResult()) return;
         UI.showGameOver(humanLost, true);
       });
     }
