@@ -24,7 +24,7 @@ and a daily challenge.
 
 ## Credits
 
-Sounds are taken from [Unciv](https://github.com/yairm210/unciv).
+The sound effects are taken from [Unciv](https://github.com/yairm210/unciv).
 The files used here, and the terms they arrive under:
 
 | File           | Used for                               | Source and licence                                                                                                                   |
@@ -35,3 +35,4 @@ The files used here, and the terms they arrive under:
 | `whoosh.mp3`   | taking an empty tile                   | [fast simple chop 1](https://freesound.org/people/dave.des/sounds/127196/) by dave.dev — CC0                                         |
 | `click.mp3`    | pressing a button                      | [Soft two-fingered snap](https://freesound.org/people/EathanMarkson/sounds/388958/) by EathanMarkson — CC0                           |
 | `WLTK.mp3`     | winning a game                         | [Jingle_Achievement](https://freesound.org/people/LittleRobotSoundFactory/sounds/270404/) by LittleRobotSoundFactory — **CC BY 4.0** |
+| `march.mp3`    | background music on the menus          | [battle-march action loop](https://freesound.org/people/haydensayshi123/sounds/138681/) by haydensayshi123 — CC0                     |

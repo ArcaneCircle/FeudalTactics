@@ -250,9 +250,15 @@ function showOverlayOnly(id: OverlayId): void {
     if (o === id) show(o);
     else hide(o);
   }
+  syncMusic();
 }
 function hideAllOverlays(): void {
   for (const o of OVERLAYS) hide(o);
+}
+
+function syncMusic(): void {
+  if ($("hud").classList.contains("hidden")) Sound.playMusic();
+  else Sound.stopMusic();
 }
 
 function dialog(title: string, text: string, buttons: DialogButton[]): void {
@@ -824,6 +830,7 @@ const Flow = {
     if (challenge) App.gs.challengeId = challenge;
     hideAllOverlays();
     show("hud");
+    syncMusic();
     Store.remove("save");
     layoutForMap(App.gs);
     UI.onGameStateChanged(true);
@@ -924,6 +931,7 @@ const Flow = {
       ).slice();
       hideAllOverlays();
       show("hud");
+      syncMusic();
       layoutForMap(gs);
       UI.onGameStateChanged(true);
       App.maybeStartEnemyTurn();
@@ -2420,6 +2428,7 @@ function wireMenu(): void {
         UI._returnToGameAfterHowto = false;
         hide("howto");
         show("hud");
+        syncMusic();
         return;
       }
       hide("menu-about");
@@ -2470,6 +2479,7 @@ function wireMenu(): void {
                 Flow.clearUndo();
                 App.gs = null;
                 hide("hud");
+                syncMusic();
                 UI.openMenu();
               },
             },
@@ -2485,6 +2495,7 @@ function wireMenu(): void {
         label: t("howto.title"),
         action: () => {
           hide("hud");
+          syncMusic();
           show("howto");
           UI._returnToGameAfterHowto = true;
         },
@@ -2565,6 +2576,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (button == null) return;
       if (button.id === "btn-peasant" && Flow.willMergeOnBuy()) return;
       Sound.play("click");
+    },
+    true,
+  );
+  window.addEventListener(
+    "pointerdown",
+    () => {
+      if ($("hud").classList.contains("hidden")) Sound.playMusic();
     },
     true,
   );
