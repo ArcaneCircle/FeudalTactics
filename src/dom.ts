@@ -71,22 +71,9 @@ function turnHex(): SVGSVGElement {
 
 function diceIcon(): SVGSVGElement {
   const svg = document.createElementNS(TURN_HEX_SVG, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("width", "22");
-  svg.setAttribute("height", "22");
-  const rect = document.createElementNS(TURN_HEX_SVG, "rect");
-  for (const [k, v] of Object.entries({
-    x: "3.5",
-    y: "3.5",
-    width: "17",
-    height: "17",
-    rx: "3.5",
-    fill: "none",
-    stroke: "currentColor",
-    "stroke-width": "1.8",
-  }))
-    rect.setAttribute(k, v);
-  svg.append(rect);
+  svg.setAttribute("viewBox", "4 3 16 16");
+  svg.setAttribute("width", "30");
+  svg.setAttribute("height", "30");
   for (const [cx, cy] of [
     ["8.4", "8.4"],
     ["15.6", "8.4"],
