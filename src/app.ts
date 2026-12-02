@@ -205,95 +205,21 @@ const Store = {
 // ---------------------------------------------------------------------------
 // Small DOM helpers
 // ---------------------------------------------------------------------------
-export type ElementId =
-  | "btn-about"
-  | "btn-challenges"
-  | "btn-daily"
-  | "btn-endturn"
-  | "btn-howto"
-  | "btn-menu"
-  | "btn-newgame"
-  | "btn-peasant"
-  | "btn-random-seed"
-  | "btn-settings"
-  | "btn-setup-back"
-  | "btn-skip"
-  | "btn-start"
-  | "btn-tower"
-  | "btn-undo"
-  | "challenge-badge"
-  | "challenge-list"
-  | "challenges"
-  | "dialog-buttons"
-  | "dialog-text"
-  | "dialog-title"
-  | "density"
-  | "difficulty"
-  | "gameover-buttons"
-  | "gameover-text"
-  | "gameover-title"
-  | "hand"
-  | "hand-count"
-  | "hand-inner"
-  | "hint"
-  | "hud-bottom"
-  | "hud-line1"
-  | "hud-line2"
-  | "map"
-  | "mapsize"
-  | "menu-main"
-  | "numbots"
-  | "picker"
-  | "picker-options"
-  | "picker-title"
-  | "pref-auto-end"
-  | "pref-enemy-speed"
-  | "pref-show-enemy-turns"
-  | "pref-warn-forgotten"
-  | "seed-input"
-  | "seed-row"
-  | "setup"
-  | "setup-color"
-  | "setup-title"
-  | "toast"
-  | "turn-hex";
-
-/** Ids whose element is not a plain HTMLElement. */
-interface ElementTypeById {
-  "turn-hex": SVGSVGElement;
-  "seed-input": HTMLInputElement;
-  "pref-enemy-speed": HTMLSelectElement;
-  "pref-show-enemy-turns": HTMLInputElement;
-  "pref-warn-forgotten": HTMLInputElement;
-  "pref-auto-end": HTMLInputElement;
-  map: HTMLCanvasElement;
-  // plain buttons and text nodes
-  "btn-endturn": HTMLButtonElement;
-  "btn-undo": HTMLButtonElement;
-  "btn-tower": HTMLButtonElement;
-  "btn-peasant": HTMLButtonElement;
-  "hand-count": HTMLElement;
-  "gameover-title": HTMLElement;
-  "gameover-text": HTMLElement;
-  "dialog-title": HTMLElement;
-  "dialog-text": HTMLElement;
-}
-
-type ElementById<K extends ElementId> = K extends keyof ElementTypeById
-  ? ElementTypeById[K]
-  : HTMLElement;
-
 /** A static element that must exist; missing markup is a bug, not a state. */
-function $<K extends ElementId>(id: K): ElementById<K> {
+function $<T extends Element = HTMLElement>(id: string): T {
   const el = document.getElementById(id);
   if (!el) throw new Error("missing element #" + id);
-  return el as unknown as ElementById<K>;
+  return el as unknown as T;
 }
 
 /** For ids computed at runtime: returns null instead of throwing. */
 function $opt(id: string): HTMLElement | null {
   return document.getElementById(id);
 }
+
+const $input = (id: string) => $<HTMLInputElement>(id);
+const $select = (id: string) => $<HTMLSelectElement>(id);
+const $button = (id: string) => $<HTMLButtonElement>(id);
 
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 function toast(msg: string, ms = 2200): void {
@@ -319,8 +245,6 @@ const OVERLAYS = [
   "gameover",
 ] as const;
 type OverlayId = (typeof OVERLAYS)[number];
-
-const DAILY_HIDDEN: ElementId[] = ["mapsize", "density", "numbots"];
 
 function showOverlayOnly(id: OverlayId): void {
   for (const o of OVERLAYS) {
@@ -797,20 +721,20 @@ const Chat = {
 // ---------------------------------------------------------------------------
 const Flow = {
   prefsFromSettings() {
-    App.prefs.showEnemyTurns = $("pref-show-enemy-turns").checked;
-    App.prefs.enemySpeed = parseInt($("pref-enemy-speed").value, 10);
-    App.prefs.warnForgotten = $("pref-warn-forgotten").checked;
-    App.prefs.autoEnd = $("pref-auto-end").checked;
+    App.prefs.showEnemyTurns = $input("pref-show-enemy-turns").checked;
+    App.prefs.enemySpeed = parseInt($select("pref-enemy-speed").value, 10);
+    App.prefs.warnForgotten = $input("pref-warn-forgotten").checked;
+    App.prefs.autoEnd = $input("pref-auto-end").checked;
     Store.set("prefs", App.prefs);
   },
 
   loadPrefs() {
     const p = Store.get("prefs", null);
     if (p) Object.assign(App.prefs, p);
-    $("pref-show-enemy-turns").checked = App.prefs.showEnemyTurns;
-    $("pref-enemy-speed").value = String(App.prefs.enemySpeed);
-    $("pref-warn-forgotten").checked = App.prefs.warnForgotten;
-    $("pref-auto-end").checked = App.prefs.autoEnd;
+    $input("pref-show-enemy-turns").checked = App.prefs.showEnemyTurns;
+    $select("pref-enemy-speed").value = String(App.prefs.enemySpeed);
+    $input("pref-warn-forgotten").checked = App.prefs.warnForgotten;
+    $input("pref-auto-end").checked = App.prefs.autoEnd;
   },
 
   setupFromConfig(cfg: SetupConfig): GameState {
@@ -858,7 +782,7 @@ const Flow = {
       toast(t("toast.colorNotOccupied"));
       return;
     }
-    let seed = parseInt($("seed-input").value, 10);
+    let seed = parseInt($input("seed-input").value, 10);
     if (!isFinite(seed) || seed < 0) seed = Daily.randomSeed();
     const cfg: SetupConfig = {
       seed,
@@ -1436,6 +1360,8 @@ interface SetupValues {
 
 type PickerKey = "difficulty" | "mapsize" | "density" | "numbots";
 
+const DAILY_HIDDEN: PickerKey[] = ["mapsize", "density", "numbots"];
+
 /** A challenge the setup dialog is previewing. */
 interface SetupChallenge {
   cfg: LinkConfig;
@@ -1512,7 +1438,7 @@ const Setup = {
 
   renderPreview(reframe?: boolean): void {
     if ($("setup").classList.contains("hidden")) return;
-    const seed = parseInt($("seed-input").value, 10);
+    const seed = parseInt($input("seed-input").value, 10);
     const cfg: SetupConfig = {
       seed: isFinite(seed) && seed >= 0 ? seed : 0,
       playerCount: parseInt(Setup.values.numbots, 10) + 1,
@@ -1565,7 +1491,7 @@ const Setup = {
     Setup.values.density = Setup.densityName(cfg.density);
     Setup.values.numbots = String(Math.max(1, cfg.playerCount - 1));
     Setup.values.humanIndex = cfg.humanIndex;
-    $("seed-input").value = String(cfg.seed);
+    $input("seed-input").value = String(cfg.seed);
     Setup.showValues();
     Setup.renderPreview();
     Setup.setMode("shared");
@@ -1599,8 +1525,8 @@ const Setup = {
     Setup.locked = !!on;
     const daily = on === "daily";
     $("seed-row").classList.toggle("hidden", !!on);
-    for (const id of DAILY_HIDDEN)
-      $opt(id)?.closest(".setup-row")?.classList.toggle("hidden", daily);
+    for (const key of DAILY_HIDDEN)
+      $(key).closest(".setup-row")?.classList.toggle("hidden", daily);
     // difficulty is the one control a daily leaves editable, so it is handled
     // separately: locking is not additive, a previous lock must be undone
     const free = daily ? "difficulty" : null;
@@ -1613,8 +1539,7 @@ const Setup = {
       ["btn-random-seed", null],
     ];
     for (const [id, key] of controls) {
-      const el = $opt(id) as HTMLInputElement | HTMLButtonElement | null;
-      if (!el) continue;
+      const el = $<HTMLButtonElement | HTMLInputElement>(id);
       const locked = !!on && key !== free;
       el.disabled = locked;
       el.classList.toggle("self-disabled", locked);
@@ -1660,7 +1585,9 @@ const Setup = {
       if (Setup.locked) return;
       Setup.syncSeedUi(true);
     };
-    $("seed-input").addEventListener("input", () => Setup.renderPreview(true));
+    $input("seed-input").addEventListener("input", () =>
+      Setup.renderPreview(true),
+    );
     Setup.showValues();
   },
 
@@ -1747,7 +1674,7 @@ const Setup = {
   },
 
   syncSeedUi(forceNew?: boolean): void {
-    const input = $("seed-input");
+    const input = $input("seed-input");
     if (forceNew || !input.value || input.value === "0") {
       // 13 digits like the original game. Retry on the rare same-millisecond
       // repeat so two New Games never share an island.
@@ -1790,10 +1717,9 @@ const UI = {
     const active = gs.players[gs.playerTurn];
     const human = Flow.human();
     const activeColor = PLAYER_COLOR_CSS[active.index];
-    ($("turn-hex").querySelector("polygon") as SVGPolygonElement).setAttribute(
-      "fill",
-      activeColor,
-    );
+    (
+      $<SVGSVGElement>("turn-hex").querySelector("polygon") as SVGPolygonElement
+    ).setAttribute("fill", activeColor);
 
     const line1 = $("hud-line1");
     const line2 = $("hud-line2");
@@ -1807,10 +1733,10 @@ const UI = {
         who: active.type === "HUMAN" ? "…" : t("hud.enemy"),
       });
       bottom.classList.add("enemy-turn");
-      $("btn-endturn").disabled = true;
-      $("btn-peasant").disabled = true;
-      $("btn-tower").disabled = true;
-      $("btn-undo").disabled = true;
+      $button("btn-endturn").disabled = true;
+      $button("btn-peasant").disabled = true;
+      $button("btn-tower").disabled = true;
+      $button("btn-undo").disabled = true;
       return;
     }
     if (App.gameOverShown) {
@@ -1827,10 +1753,10 @@ const UI = {
         round: gs.winningRound || gs.round,
       });
       bottom.classList.add("enemy-turn");
-      $("btn-endturn").disabled = true;
-      $("btn-peasant").disabled = true;
-      $("btn-tower").disabled = true;
-      $("btn-undo").disabled = true;
+      $button("btn-endturn").disabled = true;
+      $button("btn-peasant").disabled = true;
+      $button("btn-tower").disabled = true;
+      $button("btn-undo").disabled = true;
       return;
     }
     if (active.type === "BOT") {
@@ -1838,10 +1764,10 @@ const UI = {
       line1.classList.remove("warn");
       line2.textContent = t("hud.round", { round: gs.round });
       bottom.classList.add("enemy-turn");
-      $("btn-endturn").disabled = true;
+      $button("btn-endturn").disabled = true;
     } else {
       bottom.classList.remove("enemy-turn");
-      $("btn-endturn").disabled = false;
+      $button("btn-endturn").disabled = false;
       const kingdom =
         gs.activeKingdom != null ? gs.kingdomById.get(gs.activeKingdom) : null;
       if (kingdom != null) {
@@ -1874,15 +1800,15 @@ const UI = {
     const myKingdom =
       gs.activeKingdom != null ? gs.kingdomById.get(gs.activeKingdom) : null;
     const canBuy = active.type === "HUMAN" && myKingdom != null;
-    $("btn-peasant").disabled = !(canBuy && myKingdom.savings >= 10);
-    $("btn-tower").disabled = !(canBuy && myKingdom.savings >= 15);
-    $("btn-undo").disabled =
+    $button("btn-peasant").disabled = !(canBuy && myKingdom.savings >= 10);
+    $button("btn-tower").disabled = !(canBuy && myKingdom.savings >= 15);
+    $button("btn-undo").disabled =
       !(active.type === "HUMAN" && App.undoStack.length > 0) ||
       App.enemyRunning;
     const skipping = App.enemyRunning && !App.spectating;
     const turnButtons = ["btn-undo", "btn-peasant", "btn-tower"] as const;
     for (const id of turnButtons) $(id).classList.toggle("gone", skipping);
-    $("btn-endturn").classList.toggle("hidden", skipping);
+    $button("btn-endturn").classList.toggle("hidden", skipping);
     $("btn-skip").classList.toggle("hidden", !skipping);
     UI.updateHand(false);
   },
@@ -2425,7 +2351,7 @@ const Input = {
       return;
     if (!Input.tapAccepts) return;
     // convert to world coords
-    const rect = $("map").getBoundingClientRect();
+    const rect = $<HTMLCanvasElement>("map").getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
     const world = App.camera.screenToWorld(sx, sy);
@@ -2569,11 +2495,11 @@ function wireMenu(): void {
       },
     ]);
   };
-  $("btn-undo").onclick = () => Flow.undo();
-  $("btn-peasant").onclick = () => Flow.buyPeasant();
-  $("btn-tower").onclick = () => Flow.buyTower();
-  $("btn-endturn").onclick = () => Flow.endTurnClick();
-  $("btn-skip").onclick = () => Flow.skipEnemyTurn();
+  $button("btn-undo").onclick = () => Flow.undo();
+  $button("btn-peasant").onclick = () => Flow.buyPeasant();
+  $button("btn-tower").onclick = () => Flow.buyTower();
+  $button("btn-endturn").onclick = () => Flow.endTurnClick();
+  $button("btn-skip").onclick = () => Flow.skipEnemyTurn();
 }
 
 // ---------------------------------------------------------------------------
@@ -2624,7 +2550,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.error("sprite sheets failed to load", e);
   }
   UI.renderToolIcons();
-  const canvas = $("map");
+  const canvas = $<HTMLCanvasElement>("map");
   App.renderer = new MapRenderer(canvas, App.camera);
   resize();
   Input.init(canvas);
