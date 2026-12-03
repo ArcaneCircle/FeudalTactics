@@ -31,7 +31,7 @@ const en = {
   "about.p3":
     "<b>Challenges:</b> inside a messenger you can share a map to the chat and compare results with everyone who plays it.",
   "about.credits":
-    'Sound effects come from <b>Unciv</b>. The victory jingle is <i>Jingle_Achievement</i> by LittleRobotSoundFactory, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; the other sounds are CC0.',
+    'The digits on the protection shield are from <a href="https://opengameart.org/content/toens-medieval-strategy-sprite-pack-v10-16x16">Toen\'s Medieval Strategy Sprite Pack</a> by <a href="https://opengameart.org/users/toen">Toen</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Sound effects come from <b>Unciv</b>. The victory jingle is <i>Jingle_Achievement</i> by LittleRobotSoundFactory, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; the other sounds are CC0.',
 
   "hud.menu": "Menu",
   "hud.undo": "Undo (Backspace)",
@@ -212,7 +212,7 @@ export const I18N = (() => {
       "about.p3":
         "<b>Herausforderungen:</b> In einem Messenger kannst du eine Karte in den Chat teilen und Ergebnisse mit allen vergleichen, die sie spielen.",
       "about.credits":
-        'Die Soundeffekte stammen aus <b>Unciv</b>. Der Sieges-Jingle ist <i>Jingle_Achievement</i> von LittleRobotSoundFactory unter <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; die übrigen Klänge sind CC0.',
+        'Die Ziffern auf dem Schutzschild stammen aus <a href="https://opengameart.org/content/toens-medieval-strategy-sprite-pack-v10-16x16">Toen\'s Medieval Strategy Sprite Pack</a> von <a href="https://opengameart.org/users/toen">Toen</a> unter <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Die Soundeffekte stammen aus <b>Unciv</b>. Der Sieges-Jingle ist <i>Jingle_Achievement</i> von LittleRobotSoundFactory unter <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; die übrigen Klänge sind CC0.',
 
       "hud.menu": "Menü",
       "hud.undo": "Rückgängig (Backspace)",
@@ -395,7 +395,7 @@ export const I18N = (() => {
       "about.p3":
         "<b>Défis :</b> dans une messagerie, tu peux partager une carte dans la discussion et comparer tes résultats avec tous ceux qui la jouent.",
       "about.credits":
-        'Les effets sonores viennent d\'<b>Unciv</b>. Le jingle de victoire est <i>Jingle_Achievement</i> de LittleRobotSoundFactory, sous licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ; les autres sons sont en CC0.',
+        'Les chiffres sur le bouclier de protection viennent de <a href="https://opengameart.org/content/toens-medieval-strategy-sprite-pack-v10-16x16">Toen\'s Medieval Strategy Sprite Pack</a> par <a href="https://opengameart.org/users/toen">Toen</a>, sous licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Les effets sonores viennent d\'<b>Unciv</b>. Le jingle de victoire est <i>Jingle_Achievement</i> de LittleRobotSoundFactory, sous licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ; les autres sons sont en CC0.',
 
       "hud.menu": "Menu",
       "hud.undo": "Annuler (Retour arrière)",
@@ -573,7 +573,7 @@ export const I18N = (() => {
       "about.p3":
         "<b>Sfide:</b> in un messenger puoi condividere una mappa nella chat e confrontare i risultati con tutti quelli che la giocano.",
       "about.credits":
-        'Gli effetti sonori provengono da <b>Unciv</b>. Il jingle di vittoria è <i>Jingle_Achievement</i> di LittleRobotSoundFactory, con licenza <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; gli altri suoni sono CC0.',
+        'Le cifre sullo scudo di protezione provengono da <a href="https://opengameart.org/content/toens-medieval-strategy-sprite-pack-v10-16x16">Toen\'s Medieval Strategy Sprite Pack</a> di <a href="https://opengameart.org/users/toen">Toen</a>, con licenza <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Gli effetti sonori provengono da <b>Unciv</b>. Il jingle di vittoria è <i>Jingle_Achievement</i> di LittleRobotSoundFactory, con licenza <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; gli altri suoni sono CC0.',
 
       "hud.menu": "Menu",
       "hud.undo": "Annulla (Backspace)",
@@ -751,7 +751,7 @@ export const I18N = (() => {
       "about.p3":
         "<b>Retos:</b> dentro de una mensajería puedes compartir un mapa en el chat y comparar resultados con todos los que lo jueguen.",
       "about.credits":
-        'Los efectos de sonido provienen de <b>Unciv</b>. El jingle de victoria es <i>Jingle_Achievement</i> de LittleRobotSoundFactory, con licencia <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; los demás sonidos son CC0.',
+        'Los dígitos del escudo de protección proceden de <a href="https://opengameart.org/content/toens-medieval-strategy-sprite-pack-v10-16x16">Toen\'s Medieval Strategy Sprite Pack</a> de <a href="https://opengameart.org/users/toen">Toen</a>, con licencia <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Los efectos de sonido provienen de <b>Unciv</b>. El jingle de victoria es <i>Jingle_Achievement</i> de LittleRobotSoundFactory, con licencia <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; los demás sonidos son CC0.',
 
       "hud.menu": "Menú",
       "hud.undo": "Deshacer (Retroceso)",
@@ -931,7 +931,7 @@ export const I18N = (() => {
       "about.p3":
         "<b>Desafios:</b> dentro de um mensageiro podes partilhar um mapa no chat e comparar resultados com todos os que o jogarem.",
       "about.credits":
-        'Os efeitos sonoros vêm do <b>Unciv</b>. O jingle de vitória é <i>Jingle_Achievement</i> de LittleRobotSoundFactory, sob licença <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; os outros sons são CC0.',
+        'Os dígitos no escudo de proteção vêm do <a href="https://opengameart.org/content/toens-medieval-strategy-sprite-pack-v10-16x16">Toen\'s Medieval Strategy Sprite Pack</a> de <a href="https://opengameart.org/users/toen">Toen</a>, sob licença <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Os efeitos sonoros vêm do <b>Unciv</b>. O jingle de vitória é <i>Jingle_Achievement</i> de LittleRobotSoundFactory, sob licença <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; os outros sons são CC0.',
 
       "hud.menu": "Menu",
       "hud.undo": "Desfazer (Retrocesso)",

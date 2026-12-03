@@ -24,6 +24,12 @@ and a daily challenge.
 
 ## Credits
 
+The digits 1-4 drawn on top of the protection shield (`assets/sheets/16x16.png`,
+frames 1-4) are taken from
+[Toen's Medieval Strategy Sprite Pack v.1.0 (16x16)](https://opengameart.org/content/toens-medieval-strategy-sprite-pack-v10-16x16)
+by [Toen](https://opengameart.org/users/toen) (Andre Mari Coppola),
+licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 The sound effects are taken from [Unciv](https://github.com/yairm210/unciv).
 The files used here, and the terms they arrive under:
 
