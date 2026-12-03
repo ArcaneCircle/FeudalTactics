@@ -135,7 +135,6 @@ const App = {
     warnForgotten: true,
   },
   challengeReported: false,
-  spectating: false,
   pendingMoveTimer: null as ReturnType<typeof setTimeout> | null,
   gameOverShown: false,
   botGenerator: null as Generator<void> | null,
@@ -143,10 +142,7 @@ const App = {
 
   activeIsHuman(): boolean {
     if (!App.gs) return false;
-    const active = App.gs.players[App.gs.playerTurn];
-    if (active.type !== "HUMAN") return false;
-    // while spectating, the (defeated) human seat is played out automatically
-    return !App.spectating;
+    return App.gs.players[App.gs.playerTurn].type === "HUMAN";
   },
 
   maybeStartEnemyTurn(): void {
@@ -154,10 +150,6 @@ const App = {
     if (App.activeIsHuman()) {
       App.skipEnemyDisplay = false;
       UI.updateHud();
-      return;
-    }
-    if (App.spectating) {
-      Flow.autoPlaySeat();
       return;
     }
     Flow.startEnemyTurn();
@@ -867,7 +859,6 @@ const Flow = {
     Store.remove("game");
     Store.remove("save");
     App.gameOverShown = false;
-    App.spectating = false;
     App.gs = Flow.setupFromConfig(cfg);
     if (challenge) App.gs.challengeId = challenge;
     hideAllOverlays();
@@ -1001,27 +992,6 @@ const Flow = {
     return App.maybeStartEnemyTurn();
   },
 
-  // While spectating, the defeated human seat has no kingdoms left; skip it.
-  autoPlaySeat(): void {
-    if (!App.gs || !App.spectating) return;
-    const active = App.gs.players[App.gs.playerTurn];
-    if (active.type !== "HUMAN") {
-      Flow.startEnemyTurn();
-      return;
-    }
-    setTimeout(
-      () => {
-        if (!App.gs || !App.spectating) return;
-        GameStateHelper.endTurn(App.gs);
-        App.gs.activeKingdom = null;
-        UI.onGameStateChanged(false);
-        if (Flow.checkGameEnd()) return;
-        App.maybeStartEnemyTurn();
-      },
-      App.prefs.showEnemyTurns ? 400 : 0,
-    );
-  },
-
   // Drives one bot turn, yielding between steps so the UI can animate it.
   startEnemyTurn(): void {
     if (!App.gs) return;
@@ -1105,21 +1075,15 @@ const Flow = {
 
   checkGameEnd(): boolean {
     if (!App.gs) return false;
-    const alive = App.gs.players.filter((p) => p.roundOfDefeat == null);
     const human = Flow.human();
     const humanDefeated = human == null || human.roundOfDefeat != null;
-    if (alive.length <= 1 || App.gs.winner != null) {
-      if (!App.gameOverShown) {
-        App.spectating = false;
-        UI.showGameOver(
-          !App.spectating,
-          humanDefeated && App.gs.winner !== (human ? human.index : -1),
-        );
-      }
+    if (humanDefeated) {
+      if (!App.gameOverShown) UI.showGameOver(true, false);
       return true;
     }
-    if (humanDefeated && !App.spectating) {
-      if (!App.gameOverShown) UI.showDefeatedDialog();
+    const alive = App.gs.players.filter((p) => p.roundOfDefeat == null);
+    if (alive.length <= 1 || App.gs.winner != null) {
+      if (!App.gameOverShown) UI.showGameOver(false, false);
       return true;
     }
     return false;
@@ -1152,8 +1116,7 @@ const Flow = {
 
   // ---------- player input handling ----------
   onTap(worldX: number, worldY: number): void {
-    if (!App.gs || !Flow.activeIsHuman() || App.enemyRunning || App.spectating)
-      return;
+    if (!App.gs || !Flow.activeIsHuman() || App.enemyRunning) return;
     const gs = App.gs;
     const hex = HexMapHelper.worldCoordsToHexCoords({ x: worldX, y: worldY });
     const tile = GameStateHelper.tileAt(gs, hex);
@@ -1380,10 +1343,12 @@ const Flow = {
     if (!gs || !gs.config) return false;
     if (Flow.isDaily(gs)) return false;
     const id = String(gs.config.seed);
-    const round = gs.winningRound || gs.round;
     const human = Flow.human();
     const victory =
       gs.winner != null && human != null && gs.winner === human.index;
+    const round = victory
+      ? gs.winningRound || gs.round
+      : (human && human.roundOfDefeat) || gs.winningRound || gs.round;
     gs.challengeId = id;
     if (gs.config) gs.config.challengeId = id;
     if (App.challengeReported) return false;
@@ -1804,20 +1769,6 @@ const UI = {
     const line2 = $("hud-line2");
     const bottom = $("hud-bottom");
 
-    if (App.spectating) {
-      line1.textContent = t("hud.spectating");
-      line1.classList.remove("warn");
-      line2.textContent = t("hud.roundEnemy", {
-        round: gs.round,
-        who: active.type === "HUMAN" ? "…" : t("hud.enemy"),
-      });
-      bottom.classList.add("enemy-turn");
-      $button("btn-endturn").disabled = true;
-      $button("btn-peasant").disabled = true;
-      $button("btn-tower").disabled = true;
-      $button("btn-undo").disabled = true;
-      return;
-    }
     if (App.gameOverShown) {
       const human = Flow.human();
       const humanWon =
@@ -1828,9 +1779,11 @@ const UI = {
           ? t("hud.defeat")
           : t("hud.gameOver");
       line1.classList.remove("warn");
-      line2.textContent = t("hud.round", {
-        round: gs.winningRound || gs.round,
-      });
+      const lostRound =
+        humanWon || human == null
+          ? gs.winningRound || gs.round
+          : (human.roundOfDefeat ?? gs.winningRound) || gs.round;
+      line2.textContent = t("hud.round", { round: lostRound });
       bottom.classList.add("enemy-turn");
       $button("btn-endturn").disabled = true;
       $button("btn-peasant").disabled = true;
@@ -1884,7 +1837,7 @@ const UI = {
     $button("btn-undo").disabled =
       !(active.type === "HUMAN" && App.undoStack.length > 0) ||
       App.enemyRunning;
-    const skipping = App.enemyRunning && !App.spectating;
+    const skipping = App.enemyRunning;
     const turnButtons = ["btn-undo", "btn-peasant", "btn-tower"] as const;
     for (const id of turnButtons) $(id).classList.toggle("gone", skipping);
     $button("btn-endturn").classList.toggle("hidden", skipping);
@@ -2001,6 +1954,7 @@ const UI = {
     const stillAlive = gs.players.filter((p) => p.roundOfDefeat == null).length;
     const defeatedEveryone = humanWon && stillAlive <= 1;
     const winRound = gs.winningRound || gs.round;
+    const lossRound = (human && human.roundOfDefeat) || winRound;
     let title, text;
     if (humanWon) {
       title = t("over.victoryTitle");
@@ -2009,19 +1963,16 @@ const UI = {
         : t("over.surrendered", { round: winRound });
     } else {
       title = t("over.defeatTitle");
-      if (gs.winner != null) {
-        text =
-          gs.winner === (human ? human.index : -1)
-            ? t("over.wonRound", { round: winRound })
-            : t("over.enemyMajority", { round: winRound });
+      if (gs.winner != null && gs.winner !== (human ? human.index : -1)) {
+        text = t("over.enemyMajority", { round: winRound });
       } else {
-        text = t("over.allConquered", { round: gs.round });
+        text = t("over.allConquered", { round: lossRound });
       }
     }
     if (humanWon && !redraw) Sound.play("WLTK");
     $("gameover-title").textContent = title;
     $("gameover-text").textContent = text;
-    Flow.reportChallengeEnd(humanWon, winRound, false);
+    Flow.reportChallengeEnd(humanWon, humanWon ? winRound : lossRound, false);
     const buttons = $("gameover-buttons");
     buttons.innerHTML = "";
     const add = (label: string, cls: string, action: () => void): void => {
@@ -2049,48 +2000,6 @@ const UI = {
     show("gameover");
     // freeze the HUD: it must not claim it is an enemy's turn behind the dialog
     UI.updateHud();
-  },
-
-  showDefeatedDialog(): void {
-    const gs = App.gs as GameState;
-    const round = (Flow.human() as GamePlayer).roundOfDefeat || gs.round;
-    dialog(t("over.defeatTitle"), t("dlg.defeat.text", { round }), [
-      {
-        label: t("hud.spectating"),
-        primary: true,
-        action: () => {
-          App.spectating = true;
-          App.gameOverShown = false;
-          App.maybeStartEnemyTurn();
-        },
-      },
-      {
-        label: t("over.newGame"),
-        action: () => {
-          Store.remove("save");
-          Store.remove("game");
-          Flow.clearUndo();
-          App.gs = null;
-          showOverlayOnly("setup");
-          Setup.setMode(false);
-          Setup.syncSeedUi(true);
-        },
-      },
-      {
-        label: t("over.mainMenu"),
-        subtle: true,
-        action: () => {
-          Store.remove("save");
-          Store.remove("game");
-          Flow.clearUndo();
-          App.gs = null;
-          showOverlayOnly("menu");
-          Flow.menuPreview();
-        },
-      },
-    ]);
-    Flow.reportChallengeEnd(false, round, false);
-    Store.remove("save");
   },
 
   updateChallengeBadge(): void {

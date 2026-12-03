@@ -40,7 +40,6 @@ const en = {
   "hud.endTurn": "End turn",
 
   "hud.skipTurn": "Skip enemy turn",
-  "hud.spectating": "Spectating",
   "hud.victory": "Victory",
   "hud.defeat": "Defeat",
   "hud.gameOver": "Game over",
@@ -48,7 +47,6 @@ const en = {
   "hud.enemy": "Enemy",
   "hud.yourTurn": "Your turn",
   "hud.round": "Round {round}",
-  "hud.roundEnemy": "Round {round} · {who}",
   "hud.roundTurn": "Round {round} · {turn}",
   "hud.savings": "Savings: {savings} ({balance})",
   "hud.selectKingdom": "Select a kingdom.",
@@ -119,14 +117,10 @@ const en = {
   "dlg.resign.title": "Resign?",
   "dlg.resign.text": "Your progress will be lost. Are you sure?",
   "dlg.resign.confirm": "Resign",
-  "dlg.defeat.text":
-    "All your kingdoms were conquered by the enemy in round {round}.",
-
   "over.victoryTitle": "VICTORY!",
   "over.defeatTitle": "DEFEAT!",
   "over.allDefeated": "You defeated all your enemies in round {round}.",
   "over.surrendered": "Your enemies surrendered in round {round}.",
-  "over.wonRound": "You won in round {round}.",
   "over.enemyMajority":
     "Your enemy conquered a majority of the territory in round {round}.",
   "over.allConquered": "All your kingdoms were conquered in round {round}.",
@@ -221,7 +215,6 @@ export const I18N = (() => {
       "hud.endTurn": "Zug beenden",
 
       "hud.skipTurn": "Gegnerzug überspringen",
-      "hud.spectating": "Zuschauen",
       "hud.victory": "Sieg",
       "hud.defeat": "Niederlage",
       "hud.gameOver": "Spiel vorbei",
@@ -229,7 +222,6 @@ export const I18N = (() => {
       "hud.enemy": "Gegner",
       "hud.yourTurn": "Dein Zug",
       "hud.round": "Runde {round}",
-      "hud.roundEnemy": "Runde {round} · {who}",
       "hud.roundTurn": "Runde {round} · {turn}",
       "hud.savings": "Ersparnisse: {savings} ({balance})",
       "hud.selectKingdom": "Wähle ein Königreich.",
@@ -308,14 +300,10 @@ export const I18N = (() => {
       "dlg.resign.title": "Aufgeben?",
       "dlg.resign.text": "Dein Fortschritt geht verloren. Bist du sicher?",
       "dlg.resign.confirm": "Aufgeben",
-      "dlg.defeat.text":
-        "Alle deine Königreiche wurden in Runde {round} vom Gegner erobert.",
-
       "over.victoryTitle": "SIEG!",
       "over.defeatTitle": "NIEDERLAGE!",
       "over.allDefeated": "Du hast in Runde {round} alle Gegner besiegt.",
       "over.surrendered": "Deine Gegner haben in Runde {round} aufgegeben.",
-      "over.wonRound": "Du hast in Runde {round} gewonnen.",
       "over.enemyMajority":
         "Dein Gegner hat in Runde {round} die Mehrheit des Gebiets erobert.",
       "over.allConquered":
@@ -404,7 +392,6 @@ export const I18N = (() => {
       "hud.endTurn": "Terminer le tour",
 
       "hud.skipTurn": "Passer le tour de l'ennemi",
-      "hud.spectating": "En spectateur",
       "hud.victory": "Victoire",
       "hud.defeat": "Défaite",
       "hud.gameOver": "Partie terminée",
@@ -412,7 +399,6 @@ export const I18N = (() => {
       "hud.enemy": "Ennemi",
       "hud.yourTurn": "Ton tour",
       "hud.round": "Manche {round}",
-      "hud.roundEnemy": "Manche {round} · {who}",
       "hud.roundTurn": "Manche {round} · {turn}",
       "hud.savings": "Économies : {savings} ({balance})",
       "hud.selectKingdom": "Sélectionne un royaume.",
@@ -486,14 +472,10 @@ export const I18N = (() => {
       "dlg.resign.title": "Abandonner ?",
       "dlg.resign.text": "Ta progression sera perdue. Es-tu sûr ?",
       "dlg.resign.confirm": "Abandonner",
-      "dlg.defeat.text":
-        "Tous tes royaumes ont été conquis par l'ennemi à la manche {round}.",
-
       "over.victoryTitle": "VICTOIRE !",
       "over.defeatTitle": "DÉFAITE !",
       "over.allDefeated": "Tu as vaincu tous tes ennemis à la manche {round}.",
       "over.surrendered": "Tes ennemis ont capitulé à la manche {round}.",
-      "over.wonRound": "Tu as gagné à la manche {round}.",
       "over.enemyMajority":
         "Ton ennemi a conquis la majorité du territoire à la manche {round}.",
       "over.allConquered":
@@ -582,7 +564,6 @@ export const I18N = (() => {
       "hud.endTurn": "Termina il turno",
 
       "hud.skipTurn": "Salta il turno del nemico",
-      "hud.spectating": "Spettatore",
       "hud.victory": "Vittoria",
       "hud.defeat": "Sconfitta",
       "hud.gameOver": "Partita finita",
@@ -590,7 +571,6 @@ export const I18N = (() => {
       "hud.enemy": "Nemico",
       "hud.yourTurn": "Il tuo turno",
       "hud.round": "Round {round}",
-      "hud.roundEnemy": "Round {round} · {who}",
       "hud.roundTurn": "Round {round} · {turn}",
       "hud.savings": "Risparmi: {savings} ({balance})",
       "hud.selectKingdom": "Scegli un regno.",
@@ -664,14 +644,10 @@ export const I18N = (() => {
       "dlg.resign.title": "Abbandonare?",
       "dlg.resign.text": "I tuoi progressi andranno persi. Sei sicuro?",
       "dlg.resign.confirm": "Abbandona",
-      "dlg.defeat.text":
-        "Tutti i tuoi regni sono stati conquistati dal nemico al round {round}.",
-
       "over.victoryTitle": "VITTORIA!",
       "over.defeatTitle": "SCONFITTA!",
       "over.allDefeated": "Hai sconfitto tutti i nemici al round {round}.",
       "over.surrendered": "I tuoi nemici si sono arresi al round {round}.",
-      "over.wonRound": "Hai vinto al round {round}.",
       "over.enemyMajority":
         "Il tuo nemico ha conquistato la maggior parte del territorio al round {round}.",
       "over.allConquered":
@@ -760,7 +736,6 @@ export const I18N = (() => {
       "hud.endTurn": "Terminar turno",
 
       "hud.skipTurn": "Saltar el turno del enemigo",
-      "hud.spectating": "Observando",
       "hud.victory": "Victoria",
       "hud.defeat": "Derrota",
       "hud.gameOver": "Fin de la partida",
@@ -768,7 +743,6 @@ export const I18N = (() => {
       "hud.enemy": "Enemigo",
       "hud.yourTurn": "Tu turno",
       "hud.round": "Ronda {round}",
-      "hud.roundEnemy": "Ronda {round} · {who}",
       "hud.roundTurn": "Ronda {round} · {turn}",
       "hud.savings": "Ahorros: {savings} ({balance})",
       "hud.selectKingdom": "Selecciona un reino.",
@@ -843,15 +817,11 @@ export const I18N = (() => {
       "dlg.resign.title": "¿Abandonar?",
       "dlg.resign.text": "Perderás tu progreso. ¿Seguro?",
       "dlg.resign.confirm": "Abandonar",
-      "dlg.defeat.text":
-        "El enemigo ha conquistado todos tus reinos en la ronda {round}.",
-
       "over.victoryTitle": "¡VICTORIA!",
       "over.defeatTitle": "¡DERROTA!",
       "over.allDefeated":
         "Has derrotado a todos tus enemigos en la ronda {round}.",
       "over.surrendered": "Tus enemigos se han rendido en la ronda {round}.",
-      "over.wonRound": "Has ganado en la ronda {round}.",
       "over.enemyMajority":
         "Tu enemigo ha conquistado la mayor parte del territorio en la ronda {round}.",
       "over.allConquered":
@@ -940,7 +910,6 @@ export const I18N = (() => {
       "hud.endTurn": "Terminar turno",
 
       "hud.skipTurn": "Ignorar o turno do inimigo",
-      "hud.spectating": "A assistir",
       "hud.victory": "Vitória",
       "hud.defeat": "Derrota",
       "hud.gameOver": "Fim do jogo",
@@ -948,7 +917,6 @@ export const I18N = (() => {
       "hud.enemy": "Inimigo",
       "hud.yourTurn": "O teu turno",
       "hud.round": "Ronda {round}",
-      "hud.roundEnemy": "Ronda {round} · {who}",
       "hud.roundTurn": "Ronda {round} · {turn}",
       "hud.savings": "Poupanças: {savings} ({balance})",
       "hud.selectKingdom": "Seleciona um reino.",
@@ -1022,14 +990,10 @@ export const I18N = (() => {
       "dlg.resign.title": "Desistir?",
       "dlg.resign.text": "O teu progresso perde-se. Tens a certeza?",
       "dlg.resign.confirm": "Desistir",
-      "dlg.defeat.text":
-        "Todos os teus reinos foram conquistados pelo inimigo na ronda {round}.",
-
       "over.victoryTitle": "VITÓRIA!",
       "over.defeatTitle": "DERROTA!",
       "over.allDefeated": "Derrotaste todos os teus inimigos na ronda {round}.",
       "over.surrendered": "Os teus inimigos renderam-se na ronda {round}.",
-      "over.wonRound": "Ganhaste na ronda {round}.",
       "over.enemyMajority":
         "O teu inimigo conquistou a maioria do território na ronda {round}.",
       "over.allConquered":

@@ -1618,11 +1618,12 @@ const GameStateHelper = {
     }
     GameStateHelper.progressBlockingObjects(gs, gs.players[gs.playerTurn]);
     // defeat check
+    const defeatedInRound = gs.playerTurn === 0 ? gs.round - 1 : gs.round;
     const alivePlayerIndices = new Set(gs.kingdoms.map((k) => k.player));
     for (const player of gs.players) {
       if (player.roundOfDefeat != null) continue;
       if (!alivePlayerIndices.has(player.index))
-        player.roundOfDefeat = gs.round;
+        player.roundOfDefeat = defeatedInRound;
     }
     // reset active kingdom, update savings of new active player
     gs.activeKingdom = null;
