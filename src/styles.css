@@ -860,3 +860,51 @@ h2 {
   color: #7ee08a;
   font-weight: 600;
 }
+
+@media (max-height: 560px) {
+  #setup .panel {
+    gap: 4px;
+    padding-top: 8px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  #setup .panel h2 {
+    font-size: 19px;
+    margin-bottom: 2px;
+  }
+  #setup .setup-row {
+    gap: 6px;
+  }
+  #setup .setup-row > span {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  #setup .panel .value-btn {
+    --cut: 10px;
+    min-width: 86px;
+    min-height: 32px;
+    padding: 2px calc(var(--cut) + 10px);
+    font-size: 13.5px;
+  }
+  #setup .panel .color-value {
+    --cut: 10px;
+    width: 58px;
+    height: 32px;
+  }
+  #setup .panel .seed-hex {
+    min-width: 120px;
+    height: 32px;
+    padding: 0 4px;
+  }
+  #setup .panel .small-btn {
+    min-height: 32px;
+    width: 40px;
+  }
+  #setup .setup-buttons {
+    margin-top: 0;
+  }
+  #setup .setup-buttons .big-btn {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 15px;
+  }
+}

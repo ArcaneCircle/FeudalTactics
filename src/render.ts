@@ -81,6 +81,7 @@ const PLAYER_COLOR_CSS = PLAYER_COLOR_PALETTE.map(
 );
 
 const WATER_TILE_SIZE = 12;
+const MAX_ZOOM_OUT = 2.5;
 const BADGE_SIZE = 3;
 const BADGE_DIGIT_SCALE = 0.8;
 const BADGE_INSET_X = -0.6;
@@ -305,8 +306,7 @@ class MapCamera {
     const yFactor = dims.height / this.zoom / useH;
     const scaleFactor = Math.max(xFactor, yFactor);
     this.zoom *= scaleFactor;
-    // the original has no clamp; only guard against degenerate values
-    this.zoom = Math.max(this.zoom, 1e-4);
+    this.zoom = Math.min(Math.max(this.zoom, 1e-4), MAX_ZOOM_OUT);
     this.x = dims.center.x;
     this.y = dims.center.y;
     // offset to apply the margin (see original placeCameraForFullMapView)
@@ -693,7 +693,18 @@ class MapRenderer {
       Math.floor(topLeftWorld.x / WATER_TILE_SIZE) * WATER_TILE_SIZE;
     const startY =
       Math.floor(bottomRightWorld.y / WATER_TILE_SIZE) * WATER_TILE_SIZE;
-    // water tiles can become huge in screen space when zoomed out; cap count
+    if (tilePx < 20) {
+      ctx.fillStyle = "#1a3ec8";
+      const tl = cam.worldToScreen(topLeftWorld.x, topLeftWorld.y);
+      const br = cam.worldToScreen(bottomRightWorld.x, bottomRightWorld.y);
+      ctx.fillRect(
+        Math.min(tl.x, br.x),
+        Math.min(tl.y, br.y),
+        Math.abs(br.x - tl.x),
+        Math.abs(br.y - tl.y),
+      );
+      return;
+    }
     const cols = Math.ceil((bottomRightWorld.x - startX) / WATER_TILE_SIZE) + 1;
     const rows = Math.ceil((topLeftWorld.y - startY) / WATER_TILE_SIZE) + 1;
     for (let i = 0; i < cols; i++) {
@@ -701,15 +712,7 @@ class MapRenderer {
         const wx = startX + i * WATER_TILE_SIZE;
         const wy = startY + j * WATER_TILE_SIZE;
         const p = cam.worldToScreen(wx, wy + WATER_TILE_SIZE);
-        if (tilePx < 6) {
-          // too small: just draw as color patches every other tile to save draw calls
-          if ((i + j) % 2 === 0) {
-            ctx.fillStyle = "#1a3ec8";
-            ctx.fillRect(p.x, p.y, tilePx + 1, tilePx + 1);
-          }
-        } else {
-          ctx.drawImage(img, p.x, p.y, tilePx + 0.6, tilePx + 0.6);
-        }
+        ctx.drawImage(img, p.x, p.y, tilePx + 0.6, tilePx + 0.6);
       }
     }
   }
@@ -1292,6 +1295,7 @@ const GameStateConverter = {
 };
 
 export {
+  MAX_ZOOM_OUT,
   PLAYER_COLOR_PALETTE,
   PLAYER_COLOR_CSS,
   WATER_TILE_SIZE,

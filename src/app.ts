@@ -35,6 +35,7 @@ import type {
 } from "./core";
 import { BotAi } from "./bot";
 import {
+  MAX_ZOOM_OUT,
   PLAYER_COLOR_CSS,
   TextureAtlasHelper,
   MapCamera,
@@ -2221,7 +2222,7 @@ const Input = {
   zoomAt(sx: number, sy: number, factor: number): void {
     const cam = App.camera;
     const before = cam.screenToWorld(sx, sy);
-    cam.zoom = Math.min(Math.max(cam.zoom * factor, 0.02), 6);
+    cam.zoom = Math.min(Math.max(cam.zoom * factor, 0.02), MAX_ZOOM_OUT);
     const after = cam.screenToWorld(sx, sy);
     cam.x += before.x - after.x;
     cam.y += before.y - after.y;
