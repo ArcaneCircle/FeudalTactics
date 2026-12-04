@@ -1294,6 +1294,32 @@ const GameStateConverter = {
   },
 };
 
+function renderMapThumbnail(
+  gs: GameState,
+  width: number,
+  height: number,
+): HTMLCanvasElement | null {
+  if (!TextureAtlasHelper.ready) return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width);
+  canvas.height = Math.round(height);
+  const camera = new MapCamera();
+  camera.setViewport(canvas.width, canvas.height);
+  const coords = gs.tiles.map((t) => t.pos);
+  const dims = HexMapHelper.getMapDimensionsInWorldCoords(coords);
+  const pad = 2;
+  camera.zoom = Math.max(
+    dims.width / Math.max(1, canvas.width - pad * 2),
+    dims.height / Math.max(1, canvas.height - pad * 2),
+  );
+  camera.x = dims.center.x;
+  camera.y = dims.center.y;
+  const renderer = new MapRenderer(canvas, camera);
+  renderer.updateGameState(gs);
+  renderer.render(0);
+  return canvas;
+}
+
 export {
   MAX_ZOOM_OUT,
   PLAYER_COLOR_PALETTE,
@@ -1308,4 +1334,5 @@ export {
   MapCamera,
   MapRenderer,
   GameStateConverter,
+  renderMapThumbnail,
 };

@@ -41,6 +41,7 @@ import {
   MapCamera,
   MapRenderer,
   GameStateConverter,
+  renderMapThumbnail,
   spriteInk,
 } from "./render";
 import { Sound } from "./sound";
@@ -208,6 +209,10 @@ function $<T extends Element = HTMLElement>(id: string): T {
 function $opt(id: string): HTMLElement | null {
   return document.getElementById(id);
 }
+
+// the picture of a map on a challenge card
+const THUMB_W = 62;
+const THUMB_H = 56;
 
 const $input = (id: string) => $<HTMLInputElement>(id);
 const $select = (id: string) => $<HTMLSelectElement>(id);
@@ -2024,6 +2029,30 @@ const UI = {
     UI.updateChallengeBadge();
   },
 
+  challengeThumbnailCache: new Map<string, HTMLCanvasElement>(),
+
+  challengeThumbnail(m: ChallengeMeta): HTMLCanvasElement | null {
+    const cfg: SetupConfig = {
+      seed: m.seed,
+      playerCount: m.playerCount,
+      humanIndex: m.humanIndex,
+      botLevel: m.botLevel,
+      mapSize: m.mapSize,
+      density: m.density,
+      landMass: m.landMass || MAP_SIZES[m.mapSize] || 50,
+    };
+    const cached = UI.challengeThumbnailCache.get(cfg.seed);
+    if (cached) return cached;
+    let thumb: HTMLCanvasElement | null = null;
+    try {
+      thumb = renderMapThumbnail(Flow.setupFromConfig(cfg), THUMB_W, THUMB_H);
+    } catch (e) {
+      thumb = null;
+    }
+    if (thumb) UI.challengeThumbnailCache.set(cfg.seed, thumb);
+    return thumb;
+  },
+
   renderChallengeList(): void {
     const list = $("challenge-list");
     list.innerHTML = "";
@@ -2042,6 +2071,10 @@ const UI = {
       const m = c.meta;
       const div = document.createElement("div");
       div.className = "challenge-item";
+      const thumbWrap = document.createElement("div");
+      thumbWrap.className = "challenge-thumb";
+      const thumb = UI.challengeThumbnail(m);
+      if (thumb) thumbWrap.appendChild(thumb);
       const info = document.createElement("div");
       info.className = "info";
       const day = Daily.dateOf(m.seed);
@@ -2100,6 +2133,7 @@ const UI = {
         }
         info.appendChild(board);
       }
+      div.appendChild(thumbWrap);
       div.appendChild(info);
       const play = document.createElement("button");
       play.className = "big-btn primary small";
@@ -2548,6 +2582,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   } catch (e) {
     console.error("sprite sheets failed to load", e);
   }
+  if (!$("challenges").classList.contains("hidden")) UI.renderChallengeList();
   UI.renderToolIcons();
   const canvas = $<HTMLCanvasElement>("map");
   App.renderer = new MapRenderer(canvas, App.camera);
@@ -2633,6 +2668,7 @@ window.__feudalTactics = {
   TextureAtlasHelper,
   MapCamera,
   MapRenderer,
+  renderMapThumbnail,
   PLAYER_COLOR_CSS,
   HexMapHelper,
   INTELLIGENCE,
